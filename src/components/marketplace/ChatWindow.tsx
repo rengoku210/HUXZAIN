@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Paperclip, Send, FileIcon } from "lucide-react";
 import { format } from "date-fns";
 import { useSignedUrl } from "@/components/SignedImage";
+import { SensitiveMask } from "@/components/marketplace/SensitiveMask";
 
 interface ChatWindowProps {
   threadId: string;
@@ -117,7 +118,7 @@ export function ChatWindow({ threadId, userId }: ChatWindowProps) {
                     : 'bg-[#151515] text-white border border-[#333] rounded-tl-none'
                 }`}
               >
-                {msg.body && <p className="whitespace-pre-wrap">{msg.body}</p>}
+                {msg.body && <SensitiveMask text={msg.body} className="whitespace-pre-wrap" />}
                 
                 {msg.attachment_url && (
                   <AttachmentLink stored={msg.attachment_url} isOwn={msg.sender_id === userId} />

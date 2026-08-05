@@ -16,10 +16,16 @@ export type SellerTier = "standard" | "pro" | "elite" | "enterprise";
  *   - Elite: 40% reduction
  *   - Enterprise: 50% reduction
  */
+export type VerificationBadge = "new" | "verified" | "trusted" | "elite" | "partner";
+
+/**
+ * Calculates the inspection period duration in hours based on product risk tier, price, seller subscription plan, and optional verification badge.
+ */
 export function calculateInspectionHours(
   categorySlug: string,
   priceInr: number,
-  sellerTier: SellerTier = "standard"
+  sellerTier: SellerTier = "standard",
+  verificationBadge?: VerificationBadge | string
 ): number {
   let baseHours = 24; // Default to 24h
 
@@ -44,34 +50,53 @@ export function calculateInspectionHours(
     baseHours = 24;
   }
 
-  // Apply reductions
+  // Apply plan reductions
   let multiplier = 1.0;
   if (sellerTier === "pro") multiplier = 0.75;
   else if (sellerTier === "elite") multiplier = 0.60;
   else if (sellerTier === "enterprise") multiplier = 0.50;
 
-  return Math.round(baseHours * multiplier);
+  // Apply verification badge bonus reduction if present
+  if (verificationBadge === "partner") multiplier *= 0.70;
+  else if (verificationBadge === "trusted" || verificationBadge === "elite") multiplier *= 0.80;
+  else if (verificationBadge === "verified") multiplier *= 0.90;
+
+  return Math.max(12, Math.round(baseHours * multiplier));
 }
 
 /**
- * Calculates the cooling period duration in days based on seller plan tier.
- * 
- * Requirements:
- * - Standard Seller: 7 Days
- * - Pro Seller: 5 Days
- * - Elite Seller: 3 Days
- * - Enterprise Seller: 1 Day
+ * Calculates the cooling period duration in days based on seller plan tier and optional verification badge.
  */
-export function calculateCoolingDays(sellerTier: SellerTier = "standard"): number {
+export function calculateCoolingDays(
+  sellerTier: SellerTier = "standard",
+  verificationBadge?: VerificationBadge | string
+): number {
+  let days = 7;
   switch (sellerTier) {
     case "pro":
-      return 5;
+      days = 5;
+      break;
     case "elite":
-      return 3;
+      days = 3;
+      break;
     case "enterprise":
-      return 1;
+      days = 1;
+      break;
     case "standard":
     default:
-      return 7;
+      days = 7;
+      break;
   }
+
+  // Trust badge hold reductions (Parts 5 & 7 of Document Spec)
+  if (verificationBadge === "partner") {
+    days = Math.min(days, 1);
+  } else if (verificationBadge === "trusted" || verificationBadge === "elite") {
+    days = Math.min(days, 3);
+  } else if (verificationBadge === "verified") {
+    days = Math.min(days, 5);
+  }
+
+  return Math.max(1, days);
 }
+

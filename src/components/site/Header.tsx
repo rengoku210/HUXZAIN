@@ -215,6 +215,27 @@ export function Header({ transparent }: { transparent?: boolean }) {
   const [listingsCounts, setListingsCounts] = useState<Record<string, number>>({});
   const [cartItems, setCartItems] = useState(cartStore.getItems());
   const [headerSearch, setHeaderSearch] = useState("");
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+
+  useEffect(() => {
+    async function checkMaintenance() {
+      const sb = getSupabase();
+      if (!sb) return;
+      try {
+        const { data } = await sb
+          .from("system_settings")
+          .select("value")
+          .eq("key", "maintenance")
+          .maybeSingle();
+        if (data?.value?.maintenance_mode) {
+          setMaintenanceMode(true);
+        }
+      } catch {
+        /* silent catch */
+      }
+    }
+    void checkMaintenance();
+  }, []);
 
   // Real-time Notifications & Sound (unlocked dynamically via user interaction)
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -569,6 +590,12 @@ export function Header({ transparent }: { transparent?: boolean }) {
 
   return (
     <>
+      {maintenanceMode && (
+        <div className="bg-gradient-to-r from-amber-600 via-gold to-amber-600 text-black text-xs font-bold py-2 px-4 text-center flex items-center justify-center gap-2 shadow-md relative z-50">
+          <LucideIcons.ShieldAlert size={15} />
+          <span>HUXZAIN PLATFORM MAINTENANCE MODE ACTIVE — System maintenance in progress.</span>
+        </div>
+      )}
       <header className={`${transparent ? "absolute top-0 left-0 right-0 z-50 border-b-0 border-transparent bg-transparent backdrop-blur-none" : "sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl"} w-full max-w-full overflow-x-clip md:overflow-x-visible`}>
         {/* â”€â”€ Top bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         <div className="container-page flex h-16 md:h-24 items-center gap-2 sm:gap-4">
@@ -581,7 +608,7 @@ export function Header({ transparent }: { transparent?: boolean }) {
           </Link>
 
           {/* Search */}
-          <div className="hidden md:flex flex-1 max-w-2xl items-stretch rounded-xl border border-border bg-surface/80 overflow-hidden focus-within:border-gold/60 transition-colors">
+          <div className="hidden md:flex flex-1 max-w-2xl items-stretch rounded-xl border border-border bg-surface/80 overflow-visible focus-within:border-gold/60 transition-colors relative">
             <button
               onClick={() => setCatOpen((v) => !v)}
               className="flex items-center gap-1.5 px-4 text-sm text-muted-foreground hover:text-foreground border-r border-border whitespace-nowrap cursor-pointer"
@@ -605,6 +632,59 @@ export function Header({ transparent }: { transparent?: boolean }) {
             >
               <Search className="size-4" />
             </button>
+
+            {/* Predictive Autocomplete Overlay Dropdown */}
+            {headerSearch.trim().length > 1 && (
+              <div className="absolute top-full left-0 right-0 mt-2 rounded-2xl border border-border bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden z-50 p-2">
+                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider px-3 py-1.5 border-b border-border/40">
+                  Matching Categories
+                </div>
+                {allCategories
+                  .filter((cat: any) =>
+                    cat.name.toLowerCase().includes(headerSearch.toLowerCase()) ||
+                    cat.slug.toLowerCase().includes(headerSearch.toLowerCase())
+                  )
+                  .slice(0, 4).length > 0 ? (
+                  allCategories
+                    .filter((cat: any) =>
+                      cat.name.toLowerCase().includes(headerSearch.toLowerCase()) ||
+                      cat.slug.toLowerCase().includes(headerSearch.toLowerCase())
+                    )
+                    .slice(0, 4)
+                    .map((cat: any) => (
+                      <button
+                        key={cat.id}
+                        onClick={() => {
+                          setHeaderSearch("");
+                          navigate({ to: `/category/${cat.slug}` as any });
+                        }}
+                        className="w-full text-left px-3 py-2 text-xs font-medium hover:bg-gold/10 hover:text-gold rounded-lg transition-colors flex items-center justify-between"
+                      >
+                        <span>{cat.name}</span>
+                        <span className="text-[10px] text-muted-foreground">Category</span>
+                      </button>
+                    ))
+                ) : (
+                  <div className="px-3 py-2 text-xs text-muted-foreground">
+                    No matching categories
+                  </div>
+                )}
+                
+                <div className="border-t border-border/40 mt-1 pt-1">
+                  <button
+                    onClick={() => {
+                      const q = headerSearch;
+                      setHeaderSearch("");
+                      navigate({ to: "/search", search: { q } });
+                    }}
+                    className="w-full text-left px-3 py-2 text-xs font-semibold text-gold hover:bg-gold/10 rounded-lg transition-colors flex items-center gap-1.5"
+                  >
+                    <Search className="size-3.5" />
+                    <span>Search marketplace for "{headerSearch}"</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Right side */}
