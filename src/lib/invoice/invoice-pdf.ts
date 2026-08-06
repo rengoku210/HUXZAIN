@@ -629,6 +629,7 @@ export async function generateInvoicePDF(
     } catch (e) {
       console.warn("[Invoice PDF] Archival error:", e);
     }
+  }
   if (triggerDownload) {
     const url = URL.createObjectURL(pdfBlob);
     const a = document.createElement("a");

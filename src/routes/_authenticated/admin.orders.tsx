@@ -140,7 +140,7 @@ function AdminOrdersCenter() {
       await addOrderInvestigationNote({
         data: {
           order_id: selectedOrderId,
-          notes,
+          note: notes,
         },
       });
       toast.success("Investigation notes updated");
@@ -156,15 +156,11 @@ function AdminOrdersCenter() {
     if (!selectedOrderId) return;
     setTimelineSaving(true);
     try {
-      const entry = {
-        stage: timelineStage,
-        timestamp: new Date().toISOString(),
-        notes: timelineNotes || `Stage updated to ${timelineStage}`,
-      };
       await updateOrderTimeline({
         data: {
           order_id: selectedOrderId,
-          entry,
+          stage: timelineStage,
+          note: timelineNotes || `Stage updated to ${timelineStage}`,
         },
       });
       toast.success("Timeline entry added");
@@ -602,7 +598,7 @@ function AdminOrdersCenter() {
                           onClick={async () => {
                             if (!window.confirm("Are you sure you want to force complete this order? Payout will be processed immediately.")) return;
                             try {
-                              await adminForceCompleteOrder({ data: { order_id: details.order.id, staff_user_id: auth.user!.id } });
+                              await adminForceCompleteOrder({ data: { order_id: details.order.id } });
                               toast.success("Order force completed.");
                               void handleOpenDetails(details.order.id);
                             } catch (e: any) {
@@ -621,7 +617,7 @@ function AdminOrdersCenter() {
                             const reason = window.prompt("Reason for cancellation:");
                             if (reason === null) return;
                             try {
-                              await adminForceCancelOrder({ data: { order_id: details.order.id, staff_user_id: auth.user!.id, reason } });
+                              await adminForceCancelOrder({ data: { order_id: details.order.id } });
                               toast.success("Order force cancelled.");
                               void handleOpenDetails(details.order.id);
                             } catch (e: any) {
@@ -639,7 +635,7 @@ function AdminOrdersCenter() {
                           onClick={async () => {
                             if (!window.confirm("Are you sure you want to restart delivery for this order?")) return;
                             try {
-                              await adminRestartOrderDelivery({ data: { order_id: details.order.id, staff_user_id: auth.user!.id } });
+                              await adminRestartOrderDelivery({ data: { order_id: details.order.id } });
                               toast.success("Delivery restarted.");
                               void handleOpenDetails(details.order.id);
                             } catch (e: any) {
@@ -669,7 +665,7 @@ function AdminOrdersCenter() {
                                 return;
                               }
                               try {
-                                await adminExtendInspection({ data: { order_id: details.order.id, hours, staff_user_id: auth.user!.id } });
+                                await adminExtendInspection({ data: { order_id: details.order.id, extra_hours: hours } });
                                 toast.success(`Inspection period extended by ${hours} hours.`);
                                 void handleOpenDetails(details.order.id);
                               } catch (e: any) {

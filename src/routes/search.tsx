@@ -130,7 +130,7 @@ function SearchPage() {
                 value={queryText}
                 onChange={(e) => setQueryText(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") navigate({ search: { q: queryText, category: selectedCatSlug === "all" ? undefined : selectedCatSlug } });
+                  if (e.key === "Enter") navigate({ search: (prev: any) => ({ ...prev, q: queryText, category: selectedCatSlug === "all" ? undefined : selectedCatSlug }) });
                 }}
                 className="w-full h-11 pl-10 pr-4 rounded-xl bg-surface border border-border text-sm outline-none"
               />
@@ -152,7 +152,7 @@ function SearchPage() {
             <h2 className="text-xl font-display font-bold mb-4">Sellers</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {matchedProfiles.map(p => (
-                <Link key={p.id} to={`/user/${p.username}`} className="flex items-center gap-4 p-4 rounded-xl border border-border bg-surface/30 hover:bg-surface/50 transition-colors">
+                <Link key={p.id} to="/search" search={{ q: p.username }} className="flex items-center gap-4 p-4 rounded-xl border border-border bg-surface/30 hover:bg-surface/50 transition-colors">
                   <div className="size-12 rounded-full overflow-hidden bg-surface flex-shrink-0">
                     {p.avatar_url ? <img src={p.avatar_url} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center font-bold text-xl text-muted-foreground">{p.username.charAt(0).toUpperCase()}</div>}
                   </div>

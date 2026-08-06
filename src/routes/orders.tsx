@@ -143,7 +143,7 @@ function OrdersPage() {
       }
 
       if (!inv) {
-        const targetOrder = orders.find((o) => o.id === orderId);
+        const targetOrder: any = orders.find((o: any) => o.id === orderId);
         if (!targetOrder) throw new Error("Order details not found.");
 
         const cleanNumber = targetOrder.id.replace(/-/g, "").slice(0, 8).toUpperCase();
@@ -171,17 +171,7 @@ function OrdersPage() {
         .eq("singleton", true)
         .maybeSingle();
 
-      const blob = await generateInvoicePDF(inv, temp || undefined, false);
-      
-      // Trigger download
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${inv.invoice_number}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      await generateInvoicePDF(inv, temp || undefined, true, true);
 
       toast.success(`Invoice ${inv.invoice_number} downloaded successfully!`, { id: toastId });
     } catch (e: any) {
