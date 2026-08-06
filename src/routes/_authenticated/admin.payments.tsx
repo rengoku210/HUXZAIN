@@ -55,6 +55,8 @@ interface UnifiedProofRow {
   ai_utr?: string | null;
   ai_authenticity_score?: number | null;
   ai_checked_at?: string | null;
+  admin_notes?: string | null;
+  ocr_risk_level?: string | null;
   // Joined
   profiles?: {
     display_name?: string | null;
@@ -349,9 +351,12 @@ function AdminPayments() {
     if (!supabase || !activeProof) return;
 
     const isHighRisk =
+      paymentScore?.risk_level === "High Risk" ||
       paymentScore?.risk_level === "HIGH RISK" ||
       (paymentScore && paymentScore.score < 50) ||
+      activeProof.ocr_risk_level === "High Risk" ||
       activeProof.ocr_risk_level === "HIGH RISK" ||
+      activeProof.ai_risk_label === "High Risk" ||
       activeProof.ai_risk_label === "HIGH RISK";
 
     if (isHighRisk && !approveOverrideReason.trim()) {
@@ -1724,9 +1729,12 @@ function AdminPayments() {
       {/* ─── CONFIRM APPROVAL MODAL ─── */}
       {showApproveModal && activeProof && (() => {
         const isHighRisk =
+          paymentScore?.risk_level === "High Risk" ||
           paymentScore?.risk_level === "HIGH RISK" ||
           (paymentScore && paymentScore.score < 50) ||
+          activeProof.ocr_risk_level === "High Risk" ||
           activeProof.ocr_risk_level === "HIGH RISK" ||
+          activeProof.ai_risk_label === "High Risk" ||
           activeProof.ai_risk_label === "HIGH RISK";
 
         return (
