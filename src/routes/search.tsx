@@ -130,7 +130,7 @@ function SearchPage() {
                 value={queryText}
                 onChange={(e) => setQueryText(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") navigate({ search: (prev: any) => ({ ...prev, q: queryText, category: selectedCatSlug === "all" ? undefined : selectedCatSlug }) });
+                  if (e.key === "Enter") navigate({ search: { q: queryText, category: selectedCatSlug === "all" ? undefined : selectedCatSlug } as any });
                 }}
                 className="w-full h-11 pl-10 pr-4 rounded-xl bg-surface border border-border text-sm outline-none"
               />
