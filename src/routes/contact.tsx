@@ -229,7 +229,7 @@ function ContactPage() {
                   <div>
                     <h3 className="font-semibold text-base">Authentication Required</h3>
                     <p className="text-xs text-muted-foreground mt-2 max-w-xs mx-auto">
-                      Please log in to open a support ticket. This helps us sync correspondence history and protect your transaction records.
+                      Please sign in to submit a support ticket.
                     </p>
                   </div>
                   <Link
@@ -237,7 +237,7 @@ function ContactPage() {
                     search={{ redirect: "/contact" }}
                     className="h-10 px-6 rounded-xl bg-gold text-black text-xs font-bold hover:brightness-110 inline-flex items-center gap-2 transition-all cursor-pointer"
                   >
-                    Log In to HUXZAIN <ArrowRight size={12} />
+                    Sign In <ArrowRight size={12} />
                   </Link>
                 </div>
               ) : sent ? (

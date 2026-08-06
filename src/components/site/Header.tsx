@@ -528,7 +528,7 @@ export function Header({ transparent }: { transparent?: boolean }) {
   async function handleCheckout() {
     if (!isAuthenticated || !user) {
       toast.error("Please sign in to checkout.");
-      navigate({ to: "/login", search: { redirect: "/" } });
+      navigate({ to: "/login", search: { redirect: window.location.pathname + window.location.search } });
       return;
     }
     if (cartItems.length === 0) return;

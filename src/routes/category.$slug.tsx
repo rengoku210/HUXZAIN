@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { getSupabase } from "@/lib/supabase-client";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -22,7 +22,7 @@ import {
 import type { Category } from "@/lib/marketplace/categoryService";
 import type { ListingLike } from "@/lib/marketplace/listing-adapter";
 import { CategoryHeroBanner } from "@/components/category/CategoryHeroBanner";
-import { CategoryFilters } from "@/components/category/CategoryFilters";
+import { CategoryFilters, applyListingFilters } from "@/components/category/CategoryFilters";
 import { CategoryEmptyState } from "@/components/category/CategoryEmptyState";
 
 export const Route = createFileRoute("/category/$slug")({
@@ -214,6 +214,13 @@ function CategoryPage() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [allCategories, setAllCategories] = useState<Category[]>([]);
+
+  // Filter state for wired CategoryFilters
+  const [activeFilters, setActiveFilters] = useState<Record<string, string>>({});
+  const handleFilterChange = useCallback((filters: Record<string, string>) => {
+    setActiveFilters(filters);
+  }, []);
+  const filteredListings = useMemo(() => applyListingFilters(listings, activeFilters), [listings, activeFilters]);
 
   // Subcategory pathway states
   const [subSearchQuery, setSubSearchQuery] = useState("");
@@ -575,7 +582,7 @@ function CategoryPage() {
             <div className="flex items-center justify-between mb-2 text-left">
               <h2 className="text-lg font-semibold">Listings</h2>
             </div>
-            <CategoryFilters categorySlug={slug} />
+            <CategoryFilters categorySlug={slug} onFilterChange={handleFilterChange} />
             
             {loading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -586,11 +593,11 @@ function CategoryPage() {
                   />
                 ))}
               </div>
-            ) : listings.length === 0 ? (
+            ) : filteredListings.length === 0 ? (
               <CategoryEmptyState category={category} />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {listings.map((l) => (
+                {filteredListings.map((l) => (
                   <ListingCard key={l.id} l={l} />
                 ))}
               </div>

@@ -425,10 +425,23 @@ function MessagesPage() {
 
       // Handle auto-selection logic
       if (autoSelectId) {
-        const found = mapped.find((c) => c.id === autoSelectId);
-        if (found) setActiveConv(found);
+        // First try matching by conversation ID (from RPC result)
+        let found = mapped.find((c) => c.id === autoSelectId);
+        // Fallback: try matching by order_id (from URL search param)
+        if (!found && orderId) {
+          found = mapped.find((c) => c.order_id === orderId);
+        }
+        if (found) {
+          setActiveConv(found);
+        } else {
+          // Don't silently select a different order's conversation
+          toast.error("Could not find the requested order conversation.");
+          if (mapped.length > 0 && !activeConv) {
+            setActiveConv(mapped[0]);
+          }
+        }
       } else if (mapped.length > 0 && !activeConv) {
-        // Default to first conversation
+        // Default to first conversation (no specific order requested)
         setActiveConv(mapped[0]);
       }
     } catch (err: any) {
@@ -1393,7 +1406,19 @@ function MessagesPage() {
                         <div className="rounded-xl border border-border/80 bg-surface/50 px-2.5 py-1 lg:px-3 lg:py-1.5 text-[9px] lg:text-[10px] flex items-center gap-3 lg:gap-4 shrink-0 shadow-sm">
                           <div>
                             <span className="text-muted-foreground">Order:</span>{" "}
-                            <span className="font-bold uppercase tracking-wider text-gold">{activeConv.order.status.toUpperCase()}</span>
+                            <span className="font-bold uppercase tracking-wider text-gold">{{
+                              pending_payment: "AWAITING PAYMENT",
+                              paid: "PAYMENT APPROVED",
+                              payment_approved: "PAYMENT APPROVED",
+                              order_active: "ORDER ACTIVE",
+                              seller_delivering: "DELIVERY IN PROGRESS",
+                              buyer_reviewing: "BUYER REVIEWING",
+                              delivered: "DELIVERED",
+                              completed: "COMPLETED",
+                              disputed: "UNDER DISPUTE",
+                              cancelled: "CANCELLED",
+                              refunded: "REFUNDED"
+                            }[activeConv.order.status] || activeConv.order.status.replace(/_/g, " ").toUpperCase()}</span>
                           </div>
                           <div className="h-3 w-px bg-border/60" />
                           <div className="font-mono font-bold text-gold">
@@ -1836,7 +1861,7 @@ function MessagesPage() {
                     
                     {/* Step 1: Payment Approved */}
                     {(() => {
-                      const isDone = ["payment_approved", "order_active", "seller_delivering", "buyer_reviewing", "completed", "disputed"].includes(activeConv.order.status);
+                      const isDone = ["paid", "payment_approved", "order_active", "seller_delivering", "buyer_reviewing", "completed", "disputed"].includes(activeConv.order.status);
                       return (
                         <div className="flex items-start gap-2.5">
                           <div className={`size-4.5 rounded-full flex items-center justify-center text-[9px] font-bold shrink-0 ${isDone ? "bg-emerald-500/10 border border-emerald-500/40 text-emerald-400" : "bg-surface-elevated border border-border text-muted-foreground"}`}>
@@ -1868,7 +1893,7 @@ function MessagesPage() {
                           <div>
                             <div className={`font-semibold ${isDone ? "text-foreground/90" : isActive ? "text-amber-400 font-bold" : "text-muted-foreground"}`}>Seller Accepted Order</div>
                             <div className="text-[9px] text-muted-foreground mt-0.5">
-                              {isDone ? "Seller accepted order" : isActive ? "Awaiting seller acceptance" : "Pending payment"}
+                              {isDone ? "Seller accepted order" : isActive ? "Awaiting seller acceptance" : "Payment verification required"}
                             </div>
                           </div>
                         </div>

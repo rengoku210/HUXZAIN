@@ -339,7 +339,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const { error: revertErr } = await supabase
             .from("seller_subscriptions")
             .update({
-              plan_name: "Free",
+              plan_name: "Standard",
               expiry_date: null,
               status: "Active",
               updated_at: new Date().toISOString()

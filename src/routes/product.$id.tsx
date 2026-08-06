@@ -237,6 +237,7 @@ function ProductPage() {
       if (!isAuthenticated || !user) {
         console.log('STEP 1.1: Buyer not authenticated, redirecting to login...');
         toast.error("Please sign in to purchase.");
+        // Redirect to login but preserve intent so login.tsx redirects back here after auth
         navigate({ to: "/login", search: { redirect: `/product/${id}` } });
         return;
       }
@@ -424,10 +425,28 @@ function ProductPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col bg-background">
         <Header />
-        <main className="flex-1 flex items-center justify-center">
-          <Loader2 className="size-8 text-gold animate-spin" />
+        <main className="flex-1 container-page py-8 lg:py-12">
+          {/* Top Breadcrumb Skeleton */}
+          <div className="h-4 w-48 bg-border/40 rounded animate-pulse mb-8" />
+          
+          <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-8">
+            {/* Image Placeholder */}
+            <div>
+              <div className="aspect-[16/10] rounded-2xl bg-border/20 animate-pulse border border-border flex items-center justify-center">
+                <Loader2 className="size-8 text-gold animate-spin opacity-50" />
+              </div>
+            </div>
+
+            {/* Content Placeholder */}
+            <div>
+              <div className="h-10 w-3/4 bg-border/20 rounded animate-pulse mb-6" />
+              <div className="h-32 w-full rounded-2xl bg-border/10 border border-border animate-pulse mb-8" />
+              <div className="h-12 w-1/3 bg-border/20 rounded animate-pulse mb-8" />
+              <div className="h-12 w-full bg-border/20 rounded-xl animate-pulse" />
+            </div>
+          </div>
         </main>
         <Footer />
       </div>
@@ -585,7 +604,13 @@ function ProductPage() {
                   )}
                   <div className="min-w-0 mb-1 z-10">
                     <h3 className="font-display font-bold text-sm truncate text-foreground flex items-center gap-1.5">
-                      {seller}
+                      <Link 
+                        to="/search" 
+                        search={{ q: sellerProfile?.username ?? seller }}
+                        className="hover:underline decoration-gold underline-offset-2"
+                      >
+                        {seller}
+                      </Link>
                       <SellerBadge
                         subscriptionTier={sellerProfile?.subscription_tier}
                         isVerified={sellerProfile?.is_verified}

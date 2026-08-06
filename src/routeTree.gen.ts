@@ -9,11 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as VerificationsRouteImport } from './routes/verifications'
+import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TeamLoginRouteImport } from './routes/team-login'
+import { Route as SupportRouteImport } from './routes/support'
+import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SellerPanelRouteImport } from './routes/seller-panel'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -21,7 +27,10 @@ import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PagesRouteImport } from './routes/pages'
 import { Route as OrdersRouteImport } from './routes/orders'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ListingsRouteImport } from './routes/listings'
+import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as GameBuddiesRouteImport } from './routes/game-buddies'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
@@ -39,6 +48,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountIndexRouteImport } from './routes/account.index'
 import { Route as VerifyInvoiceNumberRouteImport } from './routes/verify.$invoiceNumber'
+import { Route as SubscriptionPaymentRouteImport } from './routes/subscription.payment'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as GameBuddiesIdRouteImport } from './routes/game-buddies.$id'
@@ -109,9 +119,24 @@ import { Route as AuthenticatedSellerOrdersOrderIdRouteImport } from './routes/_
 import { Route as AuthenticatedSellerListingsListingIdRouteImport } from './routes/_authenticated/seller.listings.$listingId'
 import { Route as AuthenticatedSellerDisputesDisputeIdRouteImport } from './routes/_authenticated/seller.disputes.$disputeId'
 
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
   id: '/verify-email',
   path: '/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerificationsRoute = VerificationsRouteImport.update({
+  id: '/verifications',
+  path: '/verifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerificationRoute = VerificationRouteImport.update({
+  id: '/verification',
+  path: '/verification',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -124,6 +149,16 @@ const TeamLoginRoute = TeamLoginRouteImport.update({
   path: '/team-login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubscriptionRoute = SubscriptionRouteImport.update({
+  id: '/subscription',
+  path: '/subscription',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -132,6 +167,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SellerPanelRoute = SellerPanelRouteImport.update({
@@ -169,9 +209,24 @@ const OrdersRoute = OrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListingsRoute = ListingsRouteImport.update({
+  id: '/listings',
+  path: '/listings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InboxRoute = InboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -257,6 +312,11 @@ const VerifyInvoiceNumberRoute = VerifyInvoiceNumberRouteImport.update({
   id: '/verify/$invoiceNumber',
   path: '/verify/$invoiceNumber',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SubscriptionPaymentRoute = SubscriptionPaymentRouteImport.update({
+  id: '/payment',
+  path: '/payment',
+  getParentRoute: () => SubscriptionRoute,
 } as any)
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
@@ -667,7 +727,10 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/game-buddies': typeof GameBuddiesRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
+  '/inbox': typeof InboxRoute
+  '/listings': typeof ListingsRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRouteWithChildren
   '/pages': typeof PagesRoute
   '/privacy': typeof PrivacyRoute
@@ -675,11 +738,17 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/seller-panel': typeof SellerPanelRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/subscription': typeof SubscriptionRouteWithChildren
+  '/support': typeof SupportRoute
   '/team-login': typeof TeamLoginRoute
   '/terms': typeof TermsRoute
+  '/verification': typeof VerificationRoute
+  '/verifications': typeof VerificationsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/wallet': typeof WalletRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/banned': typeof AuthenticatedBannedRoute
   '/messages': typeof AuthenticatedMessagesRoute
@@ -694,6 +763,7 @@ export interface FileRoutesByFullPath {
   '/game-buddies/$id': typeof GameBuddiesIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/subscription/payment': typeof SubscriptionPaymentRoute
   '/verify/$invoiceNumber': typeof VerifyInvoiceNumberRoute
   '/account/': typeof AccountIndexRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
@@ -767,7 +837,10 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/game-buddies': typeof GameBuddiesRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
+  '/inbox': typeof InboxRoute
+  '/listings': typeof ListingsRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRouteWithChildren
   '/pages': typeof PagesRoute
   '/privacy': typeof PrivacyRoute
@@ -775,11 +848,17 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/seller-panel': typeof SellerPanelRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/subscription': typeof SubscriptionRouteWithChildren
+  '/support': typeof SupportRoute
   '/team-login': typeof TeamLoginRoute
   '/terms': typeof TermsRoute
+  '/verification': typeof VerificationRoute
+  '/verifications': typeof VerificationsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/wallet': typeof WalletRoute
   '/banned': typeof AuthenticatedBannedRoute
   '/messages': typeof AuthenticatedMessagesRoute
   '/suspended': typeof AuthenticatedSuspendedRoute
@@ -792,6 +871,7 @@ export interface FileRoutesByTo {
   '/game-buddies/$id': typeof GameBuddiesIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/subscription/payment': typeof SubscriptionPaymentRoute
   '/verify/$invoiceNumber': typeof VerifyInvoiceNumberRoute
   '/account': typeof AccountIndexRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
@@ -867,7 +947,10 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/game-buddies': typeof GameBuddiesRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
+  '/inbox': typeof InboxRoute
+  '/listings': typeof ListingsRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/orders': typeof OrdersRouteWithChildren
   '/pages': typeof PagesRoute
   '/privacy': typeof PrivacyRoute
@@ -875,11 +958,17 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/seller-panel': typeof SellerPanelRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/subscription': typeof SubscriptionRouteWithChildren
+  '/support': typeof SupportRoute
   '/team-login': typeof TeamLoginRoute
   '/terms': typeof TermsRoute
+  '/verification': typeof VerificationRoute
+  '/verifications': typeof VerificationsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/wallet': typeof WalletRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/banned': typeof AuthenticatedBannedRoute
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
@@ -894,6 +983,7 @@ export interface FileRoutesById {
   '/game-buddies/$id': typeof GameBuddiesIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/product/$id': typeof ProductIdRoute
+  '/subscription/payment': typeof SubscriptionPaymentRoute
   '/verify/$invoiceNumber': typeof VerifyInvoiceNumberRoute
   '/account/': typeof AccountIndexRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
@@ -969,7 +1059,10 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/game-buddies'
     | '/how-it-works'
+    | '/inbox'
+    | '/listings'
     | '/login'
+    | '/notifications'
     | '/orders'
     | '/pages'
     | '/privacy'
@@ -977,11 +1070,17 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/search'
     | '/seller-panel'
+    | '/settings'
     | '/signup'
     | '/sitemap.xml'
+    | '/subscription'
+    | '/support'
     | '/team-login'
     | '/terms'
+    | '/verification'
+    | '/verifications'
     | '/verify-email'
+    | '/wallet'
     | '/admin'
     | '/banned'
     | '/messages'
@@ -996,6 +1095,7 @@ export interface FileRouteTypes {
     | '/game-buddies/$id'
     | '/orders/$orderId'
     | '/product/$id'
+    | '/subscription/payment'
     | '/verify/$invoiceNumber'
     | '/account/'
     | '/admin/analytics'
@@ -1069,7 +1169,10 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/game-buddies'
     | '/how-it-works'
+    | '/inbox'
+    | '/listings'
     | '/login'
+    | '/notifications'
     | '/orders'
     | '/pages'
     | '/privacy'
@@ -1077,11 +1180,17 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/search'
     | '/seller-panel'
+    | '/settings'
     | '/signup'
     | '/sitemap.xml'
+    | '/subscription'
+    | '/support'
     | '/team-login'
     | '/terms'
+    | '/verification'
+    | '/verifications'
     | '/verify-email'
+    | '/wallet'
     | '/banned'
     | '/messages'
     | '/suspended'
@@ -1094,6 +1203,7 @@ export interface FileRouteTypes {
     | '/game-buddies/$id'
     | '/orders/$orderId'
     | '/product/$id'
+    | '/subscription/payment'
     | '/verify/$invoiceNumber'
     | '/account'
     | '/admin/analytics'
@@ -1168,7 +1278,10 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/game-buddies'
     | '/how-it-works'
+    | '/inbox'
+    | '/listings'
     | '/login'
+    | '/notifications'
     | '/orders'
     | '/pages'
     | '/privacy'
@@ -1176,11 +1289,17 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/search'
     | '/seller-panel'
+    | '/settings'
     | '/signup'
     | '/sitemap.xml'
+    | '/subscription'
+    | '/support'
     | '/team-login'
     | '/terms'
+    | '/verification'
+    | '/verifications'
     | '/verify-email'
+    | '/wallet'
     | '/_authenticated/admin'
     | '/_authenticated/banned'
     | '/_authenticated/messages'
@@ -1195,6 +1314,7 @@ export interface FileRouteTypes {
     | '/game-buddies/$id'
     | '/orders/$orderId'
     | '/product/$id'
+    | '/subscription/payment'
     | '/verify/$invoiceNumber'
     | '/account/'
     | '/_authenticated/admin/analytics'
@@ -1270,7 +1390,10 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GameBuddiesRoute: typeof GameBuddiesRouteWithChildren
   HowItWorksRoute: typeof HowItWorksRoute
+  InboxRoute: typeof InboxRoute
+  ListingsRoute: typeof ListingsRoute
   LoginRoute: typeof LoginRoute
+  NotificationsRoute: typeof NotificationsRoute
   OrdersRoute: typeof OrdersRouteWithChildren
   PagesRoute: typeof PagesRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -1278,11 +1401,17 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
   SellerPanelRoute: typeof SellerPanelRoute
+  SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SubscriptionRoute: typeof SubscriptionRouteWithChildren
+  SupportRoute: typeof SupportRoute
   TeamLoginRoute: typeof TeamLoginRoute
   TermsRoute: typeof TermsRoute
+  VerificationRoute: typeof VerificationRoute
+  VerificationsRoute: typeof VerificationsRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  WalletRoute: typeof WalletRoute
   ServerTrackDurationRoute: typeof ServerTrackDurationRoute
   AccountVerifyPhoneRoute: typeof AccountVerifyPhoneRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
@@ -1295,11 +1424,32 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verify-email': {
       id: '/verify-email'
       path: '/verify-email'
       fullPath: '/verify-email'
       preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verifications': {
+      id: '/verifications'
+      path: '/verifications'
+      fullPath: '/verifications'
+      preLoaderRoute: typeof VerificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verification': {
+      id: '/verification'
+      path: '/verification'
+      fullPath: '/verification'
+      preLoaderRoute: typeof VerificationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1316,6 +1466,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/subscription': {
+      id: '/subscription'
+      path: '/subscription'
+      fullPath: '/subscription'
+      preLoaderRoute: typeof SubscriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -1328,6 +1492,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/seller-panel': {
@@ -1379,11 +1550,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/listings': {
+      id: '/listings'
+      path: '/listings'
+      fullPath: '/listings'
+      preLoaderRoute: typeof ListingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inbox': {
+      id: '/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof InboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -1504,6 +1696,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/verify/$invoiceNumber'
       preLoaderRoute: typeof VerifyInvoiceNumberRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/subscription/payment': {
+      id: '/subscription/payment'
+      path: '/payment'
+      fullPath: '/subscription/payment'
+      preLoaderRoute: typeof SubscriptionPaymentRouteImport
+      parentRoute: typeof SubscriptionRoute
     }
     '/product/$id': {
       id: '/product/$id'
@@ -2219,6 +2418,18 @@ const OrdersRouteChildren: OrdersRouteChildren = {
 const OrdersRouteWithChildren =
   OrdersRoute._addFileChildren(OrdersRouteChildren)
 
+interface SubscriptionRouteChildren {
+  SubscriptionPaymentRoute: typeof SubscriptionPaymentRoute
+}
+
+const SubscriptionRouteChildren: SubscriptionRouteChildren = {
+  SubscriptionPaymentRoute: SubscriptionPaymentRoute,
+}
+
+const SubscriptionRouteWithChildren = SubscriptionRoute._addFileChildren(
+  SubscriptionRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
@@ -2235,7 +2446,10 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   GameBuddiesRoute: GameBuddiesRouteWithChildren,
   HowItWorksRoute: HowItWorksRoute,
+  InboxRoute: InboxRoute,
+  ListingsRoute: ListingsRoute,
   LoginRoute: LoginRoute,
+  NotificationsRoute: NotificationsRoute,
   OrdersRoute: OrdersRouteWithChildren,
   PagesRoute: PagesRoute,
   PrivacyRoute: PrivacyRoute,
@@ -2243,11 +2457,17 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   SellerPanelRoute: SellerPanelRoute,
+  SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SubscriptionRoute: SubscriptionRouteWithChildren,
+  SupportRoute: SupportRoute,
   TeamLoginRoute: TeamLoginRoute,
   TermsRoute: TermsRoute,
+  VerificationRoute: VerificationRoute,
+  VerificationsRoute: VerificationsRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  WalletRoute: WalletRoute,
   ServerTrackDurationRoute: ServerTrackDurationRoute,
   AccountVerifyPhoneRoute: AccountVerifyPhoneRoute,
   AuthCallbackRoute: AuthCallbackRoute,

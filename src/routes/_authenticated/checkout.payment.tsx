@@ -319,6 +319,11 @@ function UnifiedPaymentPage() {
       // 1. Double check / auto-create Listing Order on the fly if missing (listing checkout)
       let finalOrderId = orderId;
       if (!isSubscription && listing && !finalOrderId) {
+        if (listing.seller_id === user.id) {
+          toast.error("You cannot purchase your own listing.");
+          setUploading(false);
+          return;
+        }
         const { data: newOrder, error: orderErr } = await supabase
           .from("orders")
           .insert({

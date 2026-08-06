@@ -1,0 +1,329 @@
+=== HTML TEXT CONTENT ===
+
+HUXZAIN End-to-End QA Audit
+HUXZAIN QA Audit
+Browser-only end-to-end audit of the deployed HUXZAIN marketplace. Tested against the live Vercel deployment on 05 Aug 2026 at 17:33 UTC.
+Scope: public visitor flows, catalog discovery, product detail, cart behavior, signup and recovery validation, protected-route security, mobile layouts, and runtime/media checks.
+Release decision: Do not ship.
+The account verification path is blocked by a server configuration failure. This prevents buyer and seller onboarding and therefore prevents trustworthy execution of purchase, payment, admin, seller, escrow, delivery, wallet, invoice, and order-archive workflows.
+24+
+public/category routes exercised
+20+
+interactive controls exercised
+7
+confirmed defects
+0
+broken images found in tested pages
+Executive Summary
+CRITICAL
+Signup verification is unusable
+Signup accepts valid-looking buyer data and opens the verification screen, but verification returns
+Auth service is not configured (Admin Client missing).
+ No verified account could be created. The test email also did not arrive in the inbox after polling.
+HIGH
+Purchase intent is lost on authentication redirect
+Buy Now
+ redirects to login with the product URL, not checkout/payment. Cart checkout redirects to login with
+redirect=/
+. A buyer who signs in cannot reliably resume the intended purchase.
+HIGH
+Catalog filters do not filter results
+On Gaming Accounts, selecting
+Valorant: Radiant
+ and
+India/APAC
+ changed the select values but left all three listings visible. On the generic Digital Products category, Category, Sort By, and Price controls expose the same Popular/Newest options, which is semantically incorrect.
+Confirmed Findings
+MEDIUM
+Broken or missing standalone routes
+Direct navigation produced the 404 page for
+/notifications
+,
+/wallet
+,
+/settings
+,
+/support
+,
+/verification
+,
+/verifications
+,
+/inbox
+,
+/listings
+,
+/subscription
+, and
+/subscription/payment
+. These are especially relevant to the requested settings, notification, verification, seller, and subscription coverage.
+MEDIUM
+Homepage merchandising sections are absent
+The deployed homepage renders categories and Top Rated Sellers, but no Featured Listings or Trending Listings section after data settles, despite those sections being part of the expected public experience. Seller cards show placeholder metrics such as em-dashes and zero reviews.
+MEDIUM
+Misleading directory destinations
+The Categories directory labels “Digital Products”, “Services”, “Design”, “Marketing”, and “More” but links them to unrelated or narrower slugs such as
+/category/software-tools
+,
+/category/freelance-services
+,
+/category/editing-design
+,
+/category/advertising-services
+, and
+/category/game-buddies
+. “View All Sellers” also links to
+/categories
+, not a seller directory.
+MEDIUM
+Product page has a long blank loading state
+The product detail page initially displayed header and footer with a spinner and no product content. Usable product content appeared after approximately 4 seconds in the measured run; earlier runs took longer. The slowest observed request was seller customization data at approximately 1.9 seconds.
+LOW
+Seller identity is not a profile link
+The product page shows the seller name and verification badge, but the seller identity is rendered as non-clickable text. There is no accessible seller profile destination from the product page.
+LOW
+Public support submission is unavailable
+The Contact page presents support information and requires login to open a ticket; it contains no public contact form. This may be intentional, but the user-facing page should make the authentication requirement and next step more prominent.
+Passed Checks
+Homepage, informational pages, category directory, and tested category destinations loaded without 404 responses.
+Homepage category dropdown, category navigation, mobile hamburger menu, mobile footer accordions, search, cart drawer, product tabs, save toggle, add-to-cart, share control, and report/buy controls were exercised.
+Product detail content eventually rendered with specifications, price, delivery protection copy, tabs, and review empty state.
+Invalid product IDs show a controlled “Listing not found” page.
+Unauthenticated access to dashboard, orders, messages, seller, admin, checkout, and account routes redirected to login rather than exposing protected content.
+Invalid customer login, weak/missing signup data, disposable email signup, invalid verification code, invalid reset code, and duplicate add-to-cart behavior produced controlled outcomes.
+Search correctly returned three matching listings for a real typed homepage query for “valorant”; XSS-like search text rendered as text and did not create an executable image/script.
+No broken images were found on the homepage, tested category pages, or product detail page.
+Mobile layout was exercised in same-origin narrow frames at 320, 375, 412, and 768 pixels. No horizontal overflow or broken images was observed; hamburger navigation opened and closed.
+Runtime error capture found no active page error events during the clean category run. A prior rapid route sweep left a TanStack dynamic-import retry marker in session storage; the referenced asset returned HTTP 200 on retest.
+Blocked Coverage
+Area
+Status
+Reason
+Buyer purchase and payment screenshot
+Blocked
+No verified buyer account could be created because signup verification fails.
+Admin payment approval/rejection/re-upload
+Blocked
+No authenticated admin session or test credentials were available; account creation is also blocked.
+Seller listing creation and moderation
+Blocked
+No authenticated seller session could be established.
+Chat, attachments, delivery vault, reveal/copy, completion, escrow, wallet, invoice
+Blocked
+Requires a real buyer and seller order.
+Category-specific delivery flows
+Blocked
+Requires authenticated order creation and delivery.
+Promotions and platform settings
+Blocked
+Protected seller/admin areas could not be reached.
+Triggered email link verification
+Blocked
+Verification/reset UI worked, but no test email arrived; links could not be followed.
+Security Review
+No confirmed authentication bypass was found.
+Direct protected URLs redirected to login.
+Invalid product identifiers were handled without a stack trace.
+Search payload text was escaped.
+Rapid duplicate add-to-cart clicks did not duplicate the cart item.
+Payment replay, duplicate order submission, file validation, oversized upload, multi-tab order races, and role-boundary authorization could not be tested without authenticated sessions. These remain release-blocking test gaps.
+Recommended Fix Order
+Configure and verify the production auth Admin Client/server environment variables and email provider. Run a fresh buyer and seller signup, verification, login, and password reset test.
+Preserve the original protected destination and purchase context through login. Buy Now should resume checkout for the selected listing; cart checkout should resume the cart.
+Fix filter predicates and provide category-appropriate option sets. Add automated tests asserting result counts change for at least one positive and one zero-result filter.
+Register or remove broken root routes and align navigation labels with their actual destinations.
+Restore Featured and Trending listing sections, real seller metrics, and a clickable seller profile destination.
+Add loading skeletons and timeout/error states for slow product dependencies instead of showing an apparently empty page.
+After fixes, rerun the full authenticated matrix with dedicated buyer, seller, admin, and payment-reviewer test accounts, including invalid files, duplicate submissions, payment replay, email links, and order-state transitions.
+Test method: real browser navigation and interaction only. No application code was modified during this audit. This report separates observed failures from workflows that could not be executed because authentication was unavailable.
+
+
+===== OCR FROM image(20260806-152851).png =====
+HUXZAIN QA Audit v2
+
+Authenticated browser-only follow-up audit of the deployed HUXZAIN marketplace. Tested on 06 Aug
+2026 against the live Vercel deployment using the supplied multi-role test account.
+
+Scope: buyer checkout, payment proof, admin review, seller delivery, order completion, chat/order-room routing, listing creation limits,
+authenticated navigation, media validation, and previously reported public defects.
+
+Release decision: Do not ship without fixes.
+
+Core payment and delivery mechanics work when driven through the intended seeded data, but an order can be created for the seller's own
+
+listing without a clear rejection, and an order-specific chat URL can open a different buyer order. These are trust and transaction-integrity
+risks.
+
+1 1 1 2
+
+‘new buyer order crested payment proof approved seller delivery completed new high-risk defects
+
+Executive Summary
+
+HGH) Self-purchase creates an unpaid order
+On the seller's own active listing, uy Now created onder #7b2a6b41-8c4... for buyer and seller est user . The browser stayed
+
+‘on the product page instead of moving to payment and showed no clear error. The order then appeared as Awaiting Payment
+in buyer orders and PENDING PAYMENT in the seller queue. The platform should reject this transaction before order creation.
+
+HGH) Order-specific chat deep link opens the wrong order
+
+Opening /messages?orderid-abdch2ch-b48s-4fe5-béb-108c39cFldad opened the yp conversation for Knawnasrogue instead of th
+requested best duo Recon Phantom Ton Phanton|valorant order. The selected order room showed Hx-cHAT-286124 and 7499, not
+
+
+===== OCR FROM image(20260806-152902).png =====
+@ Browser @ Files (4)
+
+© Recording 4 x huxzain-qa-audit-v2.ht_ >
+
+(High) Order-specific chat deep link opens the wrong order
+Opening /messages?orderld-3bdcb2ch-b0S-4feS-bibé-108c38cFidad opened the yp conversation for Knowasrogue instead of the
+requested best duo Recon Phantom Ton Phanton|valorant order. The selected order room showed HX-CHAT-08@124 and £499, not
+the requested order. This can expose the wrong conversation and delivery state to a buyer.
+
+MEDIUM) Order-room progress contradicts its header status
+
+‘The selected vp room displayed onder: Paro and “Payment Approved’, while the fulfillment progress simultaneously showed
+“Seller Accepted Order — Pending payment’, Status labels and progress steps must derive from one authoritative order state,
+
+Authenticated Flow Results
+
+Flow
+
+Login and role
+
+Independent seller
+checkout
+
+Payment proof
+upload
+
+‘Admin payment
+
+Seller delivery
+
+‘Buyer completion
+state
+
+Unsupported
+‘media validation
+
+Result
+
+Passed
+
+Passed
+
+Passed
+
+Passed
+
+Passed
+
+Passed
+
+Passed
+
+Observed evidence
+
+‘Supplied account reached buyer dashboard, seller dashboard, and admin console.
+
+‘Search for “valorant” returned the Knownasrogue vp isting at £499. Buyer acknowledgement created order
+
+Sbc6989-cOd9-4492-9369-47a4FGab7FBD -
+
+Valid PNG uploaded successfully. The flow required a second purchase-policy acknowledgement before submission,
+then showed “Payment Submitted Successfully” and “Pending Review".
+
+‘Admin inspected the proof, saw OCR “HIGH RISK / 1/100", confirmed approval, and the queue changed from 1
+pending / 24 approved to 0 pending / 25 approved.
+
+Existing pald seller order “abdcbdcb-b4@S-aFeS-bab4-108c36cFidad changed from PAID / PROCESSING to
+‘COMPLETED through Seller > Delivery.
+
+‘The same order appeared in buyer orders as Completed with invoice and chat links.
+
+‘SVG upload was rejected with a precise unsupported MIME-type message; valid PNG upload was accepted and
+previewed at 640%360,
+
+
+===== OCR FROM image(20260806-152912).png =====
+Buyer completion Passed ‘The same order appeared in buyer orders as Completed with invoice and chat links.
+state
+
+Unsupported Passed ‘SVG upload was rejected with a precise unsupported MIME-type message; valid PNG upload was accepted and
+‘media validation previewed at 640%360,
+
+‘New isting Blocked by After filing the form, the server returned Category Limit reached. Plan Free allows 4 active Listing(s) per
+creation lanlimit category. Currently you have 1. [POd@21] . The Subscription page calls the same plan “STANDARD” and “Free/mo”,
+
+‘hich is confusing but consistent with the limit.
+
+Additional
+
+indings
+
+‘The synthetic PNG was correctly flagged as high risk because OCR could not verify a receipt. Admin could still approve it after
+2 confirmation dialog, Manual override may be intentional, but it should require an explicit reason, audit trail, and stronger
+warning because approval changes escrow state,
+
+‘The seller sidebar and heading show STaa4RO , the page says “Standard plan’, the price card says Free/ne , and the listing-
+limit error says plan Free . Use one public plan identifier throughout the Ul and error messages.
+
+Previously Confirmed Findings
+
++ Signup verification still fails with ‘Auth service is not configured (Adin Client missing) ; no email verification was received in the earlier public
+audit.
+
+* Catalog filters changed select values without filtering visible results.
+
++ Several standalone public routes returned the 404 page, including notification, wallet, settings, support, verification, inbox, listings, and
+subscription roots.
+
+‘+ Homepage merchandising sections and seller metrics remained incomplete or placeholder-based.
+
++ Product detail pages showed a long blank/loading state before content appeared.
+
+a ee)
+
+
+
+===== OCR FROM image(20260806-152929).png =====
+@ Browser Files 4) CH Recording 4 x umzain-ga-audi-w2ne. x
+subscription roots
++ Homepage merchandising sections and seller metrics remained incomplete or placeholder-based,
++ Product detail pages showed a long blank/loading state before content appeared.
++ Several notification destinations opened generic dashboard or generic messages routes instead of the relevant order context.
+
+Security and Integrity
+
+No direct authentication bypass was confirmed.
++ Protected routes required the authenticated session,
++ Search payload text rendered safely.
+
++ Unsupported SVG media was rejected.
+
++ Admin approval required a confirmation step.
+
+The self-purchase order creation and incorrect chat-room selection remain transaction-integrity issues requiring priority fixes. Separate-
+account role-boundary, payment replay, duplicate submission, email-ink, and multi-tab race tests remain incomplete.
+
+Recommended Fix Order
+
+1. Reject orders where buyer id = seler_id before inserting an order; return a clear buyer-facing message and do not leave a pending order
+behind.
+
+2. Make the messages page select and verify the requested orderid. If it does not belong to the current conversation, show an error rather than
+silently selecting another room.
+
+3. Drive the chat header, progress timeline, buyer confirmation, seller fulfillment, and escrow state from the same order record and state machine.
+
+4, Require an admin reason for high-risk payment overrides and expose the decision in the audit log.
+
+5. Align Standard/Free plan naming and explain category limits before the seller fll along listing form.
+
+6.Fix the previously reported signup, catalog, route, loading, notification, and marketplace merchandising defects, then rerun the full matrix with
+separate buyer, seller, admin, and payment-reviewer accounts.
+
+—- -« « ea pepe ee ===

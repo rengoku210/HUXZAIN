@@ -1028,13 +1028,27 @@ function TopRatedSellers() {
           return;
         }
 
+        const sellerIds = profiles.map(p => p.id);
+        const { data: ordersData } = await supabase
+          .from("orders")
+          .select("seller_id")
+          .in("seller_id", sellerIds)
+          .eq("status", "completed");
+        
+        const orderCounts: Record<string, number> = {};
+        if (ordersData) {
+          ordersData.forEach(o => {
+            orderCounts[o.seller_id] = (orderCounts[o.seller_id] || 0) + 1;
+          });
+        }
+
         const mapped: SellerProfile[] = profiles.map((p, idx) => {
           return {
             name: p.display_name || p.username || `Seller_${p.id.slice(0, 4)}`,
             avatar: getUserAvatar(p.avatar_url),
             rating: p.rating_avg || 5.0,
             reviews: p.rating_count || 0,
-            orders: "—",
+            orders: (orderCounts[p.id] || 0).toString() + (orderCounts[p.id] > 0 ? "+" : ""),
             successRate: "—",
             onTimeRate: "—",
             tier: idx === 0 ? "Top Seller" : idx < 3 ? "Rising Star" : "Elite Trader",
@@ -1067,8 +1081,8 @@ function TopRatedSellers() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Link to="/categories" className="text-sm font-bold text-gold hover:underline flex items-center gap-1">
-            View All Sellers <ArrowRight className="size-3.5" />
+          <Link to="/search" className="text-sm font-bold text-gold hover:underline flex items-center gap-1">
+            Browse Marketplace <ArrowRight className="size-3.5" />
           </Link>
         </div>
       </div>
@@ -1121,19 +1135,11 @@ function TopRatedSellers() {
 
               <div className="w-full border-t border-white/5 my-2" />
 
-              {/* 3 Metrics columns */}
-              <div className="grid grid-cols-3 gap-1 w-full text-[9px] text-[#8a8f9d] mb-5">
-                <div className="border-r border-white/5 pr-1">
+              {/* Metrics columns */}
+              <div className="flex justify-center w-full text-[9px] text-[#8a8f9d] mb-5">
+                <div className="text-center px-4">
                   <div className="font-bold text-white text-[10.5px]">{s.orders}</div>
-                  <div className="mt-0.5">Orders</div>
-                </div>
-                <div className="border-r border-white/5 px-1">
-                  <div className="font-bold text-emerald-400 text-[10.5px]">{s.successRate}</div>
-                  <div className="mt-0.5">Success</div>
-                </div>
-                <div className="pl-1">
-                  <div className="font-bold text-sky-400 text-[10.5px]">{s.onTimeRate}</div>
-                  <div className="mt-0.5 font-sans">On-time</div>
+                  <div className="mt-0.5">Completed Orders</div>
                 </div>
               </div>
 

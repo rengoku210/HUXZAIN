@@ -31,8 +31,8 @@ export const getSellerSubscription = createServerFn({ method: "POST" })
       throw new Error("Failed to load subscription details.");
     }
 
-    // Default to Free plan if none exists (though the DB trigger should create one)
-    const planName = sub?.plan_name || "Free";
+    // Default to Standard plan if none exists (though the DB trigger should create one)
+    const planName = sub?.plan_name || "Standard";
     const status = sub?.status || "Active";
     const suspensionStatus = sub?.suspension_status || false;
     const expiryDate = sub?.expiry_date || null;
@@ -73,7 +73,7 @@ export const getSellerSubscription = createServerFn({ method: "POST" })
 export const activateSubscription = createServerFn({ method: "POST" })
   .inputValidator((d: {
     sellerId: string;
-    planId: string; // 'free', 'verified', 'pro', 'elite', 'enterprise'
+    planId: string; // 'standard', 'verified', 'pro', 'elite', 'enterprise'
     durationDays: number;
     paymentMethod: "wallet" | "manual";
   }) => d)
@@ -140,7 +140,7 @@ export const activateSubscription = createServerFn({ method: "POST" })
         seller_id: sellerId,
         plan_name: planName,
         start_date: new Date().toISOString(),
-        expiry_date: planId === "free" ? null : expiry.toISOString(),
+        expiry_date: planId === "standard" ? null : expiry.toISOString(),
         status,
         suspension_status: false,
         boost_tokens_remaining: status === "Active" ? config.boost_tokens_per_month : 0,

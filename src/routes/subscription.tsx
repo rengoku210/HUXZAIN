@@ -1,0 +1,7 @@
+import { createFileRoute, redirect } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/subscription")({
+  beforeLoad: () => {
+    throw redirect({ to: "/seller/subscription" });
+  },
+});

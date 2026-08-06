@@ -1,11 +1,13 @@
-import { ChevronDown, Filter } from "lucide-react";
+import { useState, useCallback } from "react";
+import { ChevronDown, Filter, X } from "lucide-react";
 
 interface CategoryFiltersProps {
   categorySlug: string;
+  onFilterChange?: (filters: Record<string, string>) => void;
 }
 
 const filterSchemas: Record<string, string[]> = {
-  "generic": ["Category", "Sort By", "Price"],
+  "generic": ["Sort By", "Price"],
   "game-buddies": ["Game", "Region", "Rank", "Language", "Price"],
   "coaching-services": ["Game", "Coaching Type", "Rank", "Role", "Price"],
   "boosting-services": ["Game", "Boost Type", "Current Rank", "Desired Rank", "Region", "Price"],
@@ -83,42 +85,73 @@ const filterOptions: Record<string, Record<string, string[]>> = {
     "Rank": ["Any Rank", "Iron - Silver", "Gold - Diamond", "Ascendant - Radiant / Ace - Conqueror"],
     "Language": ["English", "Hindi", "Tamil", "Telugu", "Bengali", "Malayalam", "Kannada"],
     "Price": ["Free / Fun", "Paid Coach/Buddy"]
+  },
+  "generic": {
+    "Sort By": ["Popular", "Newest", "Price: Low to High", "Price: High to Low"],
+    "Price": ["Under ₹500", "₹500 - ₹2,000", "₹2,000 - ₹5,000", "₹5,000 - ₹10,000", "₹10,000+"]
   }
 };
 
-export function CategoryFilters({ categorySlug }: CategoryFiltersProps) {
-  // Resolve filter schema based on slug matching to handle subcategory routes
-  let resolvedSlug = "generic";
+function resolveSlug(categorySlug: string): string {
   const slug = categorySlug.toLowerCase();
   
-  if (slug.includes("gift-card")) resolvedSlug = "gift-cards";
-  else if (slug.includes("account")) resolvedSlug = "gaming-accounts";
-  else if (slug.includes("currency") || slug.includes("coin") || slug.includes("top-up") || slug.includes("topup")) resolvedSlug = "in-game-currency";
-  else if (slug.includes("coaching")) resolvedSlug = "coaching-services";
-  else if (slug.includes("boosting")) resolvedSlug = "boosting-services";
-  else if (slug.includes("subscription")) resolvedSlug = "subscriptions";
-  else if (slug.includes("software") || slug.includes("tool")) resolvedSlug = "software-tools";
-  else if (slug.includes("design") || slug.includes("edit")) resolvedSlug = "editing-design";
-  else if (slug.includes("freelance")) resolvedSlug = "freelance-services";
-  else if (slug.includes("advertise") || slug.includes("promo")) resolvedSlug = "advertising-services";
-  else if (slug.includes("buddy") || slug.includes("buddies")) resolvedSlug = "game-buddies";
-  else {
-    // Try exact match or fallback
-    for (const key of Object.keys(filterSchemas)) {
-      if (slug === key) {
-        resolvedSlug = key;
-        break;
-      }
-    }
+  if (slug.includes("gift-card")) return "gift-cards";
+  if (slug.includes("account")) return "gaming-accounts";
+  if (slug.includes("currency") || slug.includes("coin") || slug.includes("top-up") || slug.includes("topup")) return "in-game-currency";
+  if (slug.includes("coaching")) return "coaching-services";
+  if (slug.includes("boosting")) return "boosting-services";
+  if (slug.includes("subscription")) return "subscriptions";
+  if (slug.includes("software") || slug.includes("tool")) return "software-tools";
+  if (slug.includes("design") || slug.includes("edit")) return "editing-design";
+  if (slug.includes("freelance")) return "freelance-services";
+  if (slug.includes("advertise") || slug.includes("promo")) return "advertising-services";
+  if (slug.includes("buddy") || slug.includes("buddies")) return "game-buddies";
+  
+  for (const key of Object.keys(filterSchemas)) {
+    if (slug === key) return key;
   }
+  return "generic";
+}
 
+export function CategoryFilters({ categorySlug, onFilterChange }: CategoryFiltersProps) {
+  const resolvedSlug = resolveSlug(categorySlug);
   const filters = filterSchemas[resolvedSlug] || filterSchemas["generic"];
+  const [selectedFilters, setSelectedFilters] = useState<Record<string, string>>({});
+
+  const activeFilterCount = Object.keys(selectedFilters).length;
+
+  const handleChange = useCallback((filterName: string, value: string) => {
+    setSelectedFilters(prev => {
+      const next = { ...prev };
+      if (value === "" || value === "all") {
+        delete next[filterName];
+      } else {
+        next[filterName] = value;
+      }
+      onFilterChange?.(next);
+      return next;
+    });
+  }, [onFilterChange]);
+
+  const clearAll = useCallback(() => {
+    setSelectedFilters({});
+    onFilterChange?.({});
+  }, [onFilterChange]);
 
   return (
     <div className="flex flex-col md:flex-row gap-4 mb-6 mt-4">
       <div className="flex items-center gap-2 text-sm font-semibold text-foreground md:mr-4 shrink-0">
         <Filter className="size-4 text-gold" />
         Filters
+        {activeFilterCount > 0 && (
+          <button
+            onClick={clearAll}
+            className="ml-1 h-5 px-2 rounded-full bg-gold/20 text-gold text-[9px] font-bold hover:bg-gold/30 transition-colors flex items-center gap-1 border-none cursor-pointer"
+          >
+            <X className="size-2.5" />
+            Clear ({activeFilterCount})
+          </button>
+        )}
       </div>
       
       <div className="flex flex-wrap gap-3">
@@ -127,8 +160,13 @@ export function CategoryFilters({ categorySlug }: CategoryFiltersProps) {
           return (
             <div key={filterName} className="relative">
               <select
-                className="appearance-none bg-surface/60 border border-border hover:border-gold/50 text-xs text-foreground px-4 py-2.5 pr-10 rounded-xl outline-none focus:ring-1 focus:ring-gold/50 transition-all font-medium min-w-[120px] cursor-pointer"
-                defaultValue=""
+                className={`appearance-none bg-surface/60 border text-xs text-foreground px-4 py-2.5 pr-10 rounded-xl outline-none focus:ring-1 focus:ring-gold/50 transition-all font-medium min-w-[120px] cursor-pointer ${
+                  selectedFilters[filterName] 
+                    ? "border-gold/60 bg-gold/5" 
+                    : "border-border hover:border-gold/50"
+                }`}
+                value={selectedFilters[filterName] || ""}
+                onChange={(e) => handleChange(filterName, e.target.value)}
               >
                 <option value="" disabled hidden>{filterName}</option>
                 <option value="all">All {filterName}s</option>
@@ -143,4 +181,108 @@ export function CategoryFilters({ categorySlug }: CategoryFiltersProps) {
       </div>
     </div>
   );
+}
+
+/**
+ * Client-side filter helper: filters listings based on selected filter values.
+ * Matches filter values against listing title, description, and other text fields.
+ */
+export function applyListingFilters(
+  listings: any[],
+  filters: Record<string, string>
+): any[] {
+  const entries = Object.entries(filters);
+  if (entries.length === 0) return listings;
+
+  // Handle sort-only filters
+  let sorted = [...listings];
+  const sortFilter = filters["Sort By"];
+  if (sortFilter) {
+    switch (sortFilter) {
+      case "Price: Low to High":
+        sorted.sort((a, b) => (a.price_inr ?? 0) - (b.price_inr ?? 0));
+        break;
+      case "Price: High to Low":
+        sorted.sort((a, b) => (b.price_inr ?? 0) - (a.price_inr ?? 0));
+        break;
+      case "Newest":
+        sorted.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        break;
+      case "Popular":
+        // Keep existing boost_score sort (default)
+        break;
+    }
+  }
+
+  // Apply text-based and price filters
+  const textFilters = entries.filter(([key]) => key !== "Sort By");
+  if (textFilters.length === 0) return sorted;
+
+  return sorted.filter(listing => {
+    const searchableText = [
+      listing.title,
+      listing.description,
+      listing.short_description,
+      listing.game_name,
+      listing.platform,
+      listing.region,
+      listing.delivery_type,
+      // Check listing attributes/tags if available
+      ...(listing.tags ?? []),
+      ...(listing.features ?? [])
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    return textFilters.every(([filterKey, filterValue]) => {
+      // Handle price range filters
+      if (filterKey === "Price" || filterKey === "Amount" || filterKey === "Budget") {
+        const price = listing.price_inr ?? 0;
+        return matchPriceRange(price, filterValue);
+      }
+
+      // For all other filters, do fuzzy text match against listing content
+      const searchTerms = filterValue
+        .toLowerCase()
+        .replace(/[()]/g, "")
+        .split(/[\s/,&-]+/)
+        .filter(t => t.length > 2); // Skip short prepositions
+      
+      return searchTerms.some(term => searchableText.includes(term));
+    });
+  });
+}
+
+function matchPriceRange(price: number, rangeStr: string): boolean {
+  // Handle "Under ₹X" / "Under $X"
+  const underMatch = rangeStr.match(/under\s*[₹$]?([\d,]+)/i);
+  if (underMatch) {
+    return price < parseInt(underMatch[1].replace(/,/g, ""));
+  }
+
+  // Handle "₹X+" / "$X+"
+  const plusMatch = rangeStr.match(/[₹$]?([\d,]+)\+/);
+  if (plusMatch) {
+    return price >= parseInt(plusMatch[1].replace(/,/g, ""));
+  }
+
+  // Handle "₹X - ₹Y" / "$X - $Y"
+  const rangeMatch = rangeStr.match(/[₹$]?([\d,]+)\s*[-–]\s*[₹$]?([\d,]+)/);
+  if (rangeMatch) {
+    const low = parseInt(rangeMatch[1].replace(/,/g, ""));
+    const high = parseInt(rangeMatch[2].replace(/,/g, ""));
+    return price >= low && price <= high;
+  }
+
+  // Handle exact dollar amounts like "$10", "$25"
+  const exactMatch = rangeStr.match(/\$([\d]+)/);
+  if (exactMatch) {
+    // Approximate USD to INR conversion for matching
+    const usdAmount = parseInt(exactMatch[1]);
+    const inrEquiv = usdAmount * 85;
+    return price >= inrEquiv - 500 && price <= inrEquiv + 500;
+  }
+
+  return true; // Don't filter if we can't parse the range
 }

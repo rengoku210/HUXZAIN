@@ -78,6 +78,7 @@ function AdminPayments() {
   const [showReuploadModal, setShowReuploadModal] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
   const [reuploadReason, setReuploadReason] = useState("");
+  const [approveOverrideReason, setApproveOverrideReason] = useState("");
   const [actioning, setActioning] = useState(false);
   const [filter, setFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
   const [typeFilter, setTypeFilter] = useState<"all" | "listing" | "subscription" | "badge" | "boost">("all");
@@ -347,6 +348,17 @@ function AdminPayments() {
   const executeApprove = async () => {
     if (!supabase || !activeProof) return;
 
+    const isHighRisk =
+      paymentScore?.risk_level === "HIGH RISK" ||
+      (paymentScore && paymentScore.score < 50) ||
+      activeProof.ocr_risk_level === "HIGH RISK" ||
+      activeProof.ai_risk_label === "HIGH RISK";
+
+    if (isHighRisk && !approveOverrideReason.trim()) {
+      toast.error("An explicit override reason is required to approve high-risk payment proofs.");
+      return;
+    }
+
     setActioning(true);
     console.log("[AdminPayments] Initiating approval for payment proof ID:", activeProof.id);
     
@@ -356,11 +368,16 @@ function AdminPayments() {
       // pending)` makes this an atomic conditional update (row-locked), so a
       // double-click or two concurrent admins can never re-run the downstream
       // seller-crediting / order-approval flow twice (double-credit protection).
+      const noteContent = approveOverrideReason.trim()
+        ? `[High Risk Override Reason]: ${approveOverrideReason.trim()}`
+        : activeProof.admin_notes || null;
+
       const { data: updateData, error: proofErr } = await supabase
         .from("payment_proofs")
         .update({
           status: "approved",
           rejection_reason: null,
+          admin_notes: noteContent,
           updated_at: new Date().toISOString()
         })
         .eq("id", activeProof.id)
@@ -1705,40 +1722,71 @@ function AdminPayments() {
       )}
 
       {/* ─── CONFIRM APPROVAL MODAL ─── */}
-      {showApproveModal && activeProof && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="relative w-full max-w-sm rounded-2xl border border-border bg-background p-6 shadow-2xl">
-            <h3 className="font-display text-base font-bold mb-3 flex items-center gap-1.5 text-gold">
-              <CheckCircle size={18} className="text-gold" /> Confirm Payment Approval
-            </h3>
-            <p className="text-xs text-muted-foreground mb-5 leading-relaxed">
-              Are you sure you want to approve this payment? This will confirm the buyer payment and continue order processing.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowApproveModal(false)}
-                disabled={actioning}
-                className="flex-1 h-10 rounded-xl border border-border text-xs hover:bg-surface transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={executeApprove}
-                disabled={actioning}
-                className="flex-1 h-10 rounded-xl bg-gold text-black hover:brightness-110 text-xs font-bold transition-all disabled:opacity-50 flex items-center justify-center gap-1 cursor-pointer border-none"
-              >
-                {actioning ? (
-                  <>
-                    <Loader2 className="size-3 animate-spin" /> Processing...
-                  </>
-                ) : (
-                  "Confirm Approval"
-                )}
-              </button>
+      {showApproveModal && activeProof && (() => {
+        const isHighRisk =
+          paymentScore?.risk_level === "HIGH RISK" ||
+          (paymentScore && paymentScore.score < 50) ||
+          activeProof.ocr_risk_level === "HIGH RISK" ||
+          activeProof.ai_risk_label === "HIGH RISK";
+
+        return (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+            <div className="relative w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-2xl">
+              <h3 className="font-display text-base font-bold mb-3 flex items-center gap-1.5 text-gold">
+                <CheckCircle size={18} className="text-gold" /> Confirm Payment Approval
+              </h3>
+              <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
+                Are you sure you want to approve this payment? This will confirm buyer payment and initiate order escrow/processing.
+              </p>
+
+              {isHighRisk && (
+                <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-left space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-red-400">
+                    <AlertTriangle size={14} className="shrink-0" />
+                    <span>HIGH RISK PAYMENT DETECTED</span>
+                  </div>
+                  <p className="text-[11px] text-red-300/80 leading-normal">
+                    This proof was flagged as high risk by automated checks. You must provide an explicit override reason for the audit trail before approving.
+                  </p>
+                  <textarea
+                    value={approveOverrideReason}
+                    onChange={(e) => setApproveOverrideReason(e.target.value)}
+                    placeholder="Enter audit reason for approving this high-risk proof (required)..."
+                    rows={3}
+                    className="w-full text-xs p-2.5 rounded-lg bg-surface border border-red-500/40 text-foreground placeholder:text-muted-foreground outline-none focus:border-red-400"
+                  />
+                </div>
+              )}
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowApproveModal(false);
+                    setApproveOverrideReason("");
+                  }}
+                  disabled={actioning}
+                  className="flex-1 h-10 rounded-xl border border-border text-xs hover:bg-surface transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={executeApprove}
+                  disabled={actioning || (isHighRisk && !approveOverrideReason.trim())}
+                  className="flex-1 h-10 rounded-xl bg-gold text-black hover:brightness-110 text-xs font-bold transition-all disabled:opacity-50 flex items-center justify-center gap-1 cursor-pointer border-none"
+                >
+                  {actioning ? (
+                    <>
+                      <Loader2 className="size-3 animate-spin" /> Processing...
+                    </>
+                  ) : (
+                    "Confirm Approval"
+                  )}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ─── REJECTION REASON MODAL ─── */}
       {showRejectModal && (
