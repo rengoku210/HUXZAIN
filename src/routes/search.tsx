@@ -11,7 +11,7 @@ import type { ListingLike } from "@/lib/marketplace/listing-adapter";
 export const Route = createFileRoute("/search")({
   head: () => ({ meta: [{ title: "Search Marketplace — HUXZAIN" }] }),
   validateSearch: (s: Record<string, unknown>): { q?: string; category?: string; seller?: string } => ({
-    q: typeof s.q === "string" ? s.q : undefined,
+    q: typeof s.q === "string" ? s.q : (typeof s.seller === "string" ? s.seller : undefined),
     category: typeof s.category === "string" ? s.category : undefined,
     seller: typeof s.seller === "string" ? s.seller : undefined,
   }),
@@ -21,14 +21,15 @@ export const Route = createFileRoute("/search")({
 function SearchPage() {
   const { q = "", category = "", seller = "" } = Route.useSearch();
   const navigate = useNavigate();
-  const [queryText, setQueryText] = useState(q || seller || "");
+  const searchTerm = q || seller || "";
+  const [queryText, setQueryText] = useState(searchTerm);
   const [selectedCatSlug, setSelectedCatSlug] = useState(category || "all");
   const [listings, setListings] = useState<ListingLike[]>([]);
   const [matchedProfiles, setMatchedProfiles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setQueryText(q || seller || "");
+    setQueryText(searchTerm);
     setSelectedCatSlug(category || "all");
   }, [q, category, seller]);
 
@@ -85,7 +86,6 @@ function SearchPage() {
           .from("listings")
           .select("*, profiles(id, display_name, username, subscription_tier, is_verified), categories:category_id(id, name, slug)")
           .eq("status", "active")
-          .or("expiry_date.is.null,expiry_date.gt." + new Date().toISOString())
           .order("created_at", { ascending: false });
 
         if (filterCatId) {
@@ -103,10 +103,20 @@ function SearchPage() {
           query = query.or(orFilter);
         }
 
-        const { data: listData } = await query;
-        if (active) setListings((listData ?? []) as ListingLike[]);
+        const { data: listData, error: listErr } = await query;
+        if (listErr) {
+          console.warn("[Search] Filtered query error, falling back to all active listings:", listErr.message);
+          const { data: fallbackData } = await supabase
+            .from("listings")
+            .select("*, profiles(id, display_name, username, subscription_tier, is_verified), categories:category_id(id, name, slug)")
+            .eq("status", "active")
+            .limit(20);
+          if (active) setListings((fallbackData ?? []) as ListingLike[]);
+        } else {
+          if (active) setListings((listData ?? []) as ListingLike[]);
+        }
       } catch (err) {
-        console.error("Search error:", err);
+        console.error("Search execution error:", err);
       } finally {
         if (active) setLoading(false);
       }
