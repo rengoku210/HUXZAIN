@@ -220,10 +220,9 @@ function AdminOrdersCenter() {
             className="w-full bg-[#101114] border border-border rounded-xl px-3 py-1.5 text-xs outline-none focus:border-gold text-foreground"
           >
             <option value="all">All Statuses</option>
-            <option value="pending_payment">Pending Payment</option>
-            <option value="paid">Paid</option>
-            <option value="delivering">Delivering</option>
-            <option value="delivered">Delivered</option>
+            <option value="payment_approved">Payment Approved</option>
+            <option value="order_active">Order Active</option>
+            <option value="buyer_reviewing">Buyer Reviewing</option>
             <option value="completed">Completed</option>
             <option value="disputed">Disputed</option>
             <option value="refunded">Refunded</option>
@@ -271,7 +270,7 @@ function AdminOrdersCenter() {
                 ) : (
                   orders.map((o) => {
                     let statusColor = "bg-blue-500/10 text-blue-400 border-blue-500/20";
-                    if (o.status === "completed" || o.status === "delivered") statusColor = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+                    if (o.status === "completed" || o.status === "buyer_reviewing") statusColor = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
                     if (o.status === "disputed") statusColor = "bg-red-500/15 text-red-400 border-red-500/25";
                     if (o.status === "refunded" || o.status === "cancelled") statusColor = "bg-rose-500/10 text-rose-400 border-rose-500/20";
 

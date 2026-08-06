@@ -113,8 +113,8 @@ function Page() {
         pendingPaymentProofs,
       ] = await Promise.all([
         supabase.from("profiles").select("id", { count: "exact", head: true }),
-        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "seller"),
-        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "buyer"),
+        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_seller", true),
+        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_seller", false),
         supabase.from("listings").select("id", { count: "exact", head: true }).eq("status", "active"),
         supabase.from("orders").select("id", { count: "exact", head: true }),
         supabase.from("orders").select("id", { count: "exact", head: true }).gte("created_at", startOfTodayIso),
@@ -125,9 +125,18 @@ function Page() {
         supabase.from("payment_proofs").select("id", { count: "exact", head: true }).eq("status", "pending"),
       ]);
 
+      let activeSellersCount = sellers.count ?? 0;
+      if (activeSellersCount === 0) {
+        const { data: uniqueSellers } = await supabase.from("listings").select("seller_id");
+        if (uniqueSellers) {
+          const uniqueSellerIds = new Set(uniqueSellers.map((l: any) => l.seller_id));
+          activeSellersCount = uniqueSellerIds.size;
+        }
+      }
+
       setStats({
         totalUsers: profiles.count ?? 0,
-        activeSellers: sellers.count ?? 0,
+        activeSellers: activeSellersCount,
         activeBuyers: buyers.count ?? 0,
         activeListings: listings.count ?? 0,
         totalOrders: orders.count ?? 0,

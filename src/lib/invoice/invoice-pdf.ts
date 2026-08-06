@@ -101,7 +101,8 @@ function roundedRect(
 export async function generateInvoicePDF(
   invoice: InvoiceRecord,
   templateSnapshot?: TemplateSnapshot,
-  shouldUpload: boolean = true
+  shouldUpload: boolean = true,
+  triggerDownload: boolean = false
 ): Promise<Blob> {
   // ── Default template ──────────────────────────────────────────────────────
   const t: TemplateSnapshot = templateSnapshot || {
@@ -628,6 +629,15 @@ export async function generateInvoicePDF(
     } catch (e) {
       console.warn("[Invoice PDF] Archival error:", e);
     }
+  if (triggerDownload) {
+    const url = URL.createObjectURL(pdfBlob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `HUXZAIN-${invoice.invoice_number}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 100);
   }
 
   return pdfBlob;

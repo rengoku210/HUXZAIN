@@ -13,6 +13,7 @@ import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as VerificationsRouteImport } from './routes/verifications'
 import { Route as VerificationRouteImport } from './routes/verification'
+import { Route as TrustCenterRouteImport } from './routes/trust-center'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TeamLoginRouteImport } from './routes/team-login'
 import { Route as SupportRouteImport } from './routes/support'
@@ -21,6 +22,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SellerPanelRouteImport } from './routes/seller-panel'
+import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
@@ -32,8 +34,11 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ListingsRouteImport } from './routes/listings'
 import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as HelpCenterRouteImport } from './routes/help-center'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as GameBuddiesRouteImport } from './routes/game-buddies'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CoachingRouteImport } from './routes/coaching'
@@ -139,6 +144,11 @@ const VerificationRoute = VerificationRouteImport.update({
   path: '/verification',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrustCenterRoute = TrustCenterRouteImport.update({
+  id: '/trust-center',
+  path: '/trust-center',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -177,6 +187,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const SellerPanelRoute = SellerPanelRouteImport.update({
   id: '/seller-panel',
   path: '/seller-panel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -234,6 +249,16 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
   path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HelpCenterRoute = HelpCenterRouteImport.update({
+  id: '/help-center',
+  path: '/help-center',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GameBuddiesRoute = GameBuddiesRouteImport.update({
   id: '/game-buddies',
   path: '/game-buddies',
@@ -242,6 +267,11 @@ const GameBuddiesRoute = GameBuddiesRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -724,8 +754,11 @@ export interface FileRoutesByFullPath {
   '/coaching': typeof CoachingRouteWithChildren
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
+  '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/game-buddies': typeof GameBuddiesRouteWithChildren
+  '/help': typeof HelpRoute
+  '/help-center': typeof HelpCenterRoute
   '/how-it-works': typeof HowItWorksRoute
   '/inbox': typeof InboxRoute
   '/listings': typeof ListingsRoute
@@ -737,6 +770,7 @@ export interface FileRoutesByFullPath {
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/security': typeof SecurityRoute
   '/seller-panel': typeof SellerPanelRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
@@ -745,6 +779,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/team-login': typeof TeamLoginRoute
   '/terms': typeof TermsRoute
+  '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/verifications': typeof VerificationsRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -834,8 +869,11 @@ export interface FileRoutesByTo {
   '/coaching': typeof CoachingRouteWithChildren
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
+  '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/game-buddies': typeof GameBuddiesRouteWithChildren
+  '/help': typeof HelpRoute
+  '/help-center': typeof HelpCenterRoute
   '/how-it-works': typeof HowItWorksRoute
   '/inbox': typeof InboxRoute
   '/listings': typeof ListingsRoute
@@ -847,6 +885,7 @@ export interface FileRoutesByTo {
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/security': typeof SecurityRoute
   '/seller-panel': typeof SellerPanelRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
@@ -855,6 +894,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/team-login': typeof TeamLoginRoute
   '/terms': typeof TermsRoute
+  '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/verifications': typeof VerificationsRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -944,8 +984,11 @@ export interface FileRoutesById {
   '/coaching': typeof CoachingRouteWithChildren
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
+  '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/game-buddies': typeof GameBuddiesRouteWithChildren
+  '/help': typeof HelpRoute
+  '/help-center': typeof HelpCenterRoute
   '/how-it-works': typeof HowItWorksRoute
   '/inbox': typeof InboxRoute
   '/listings': typeof ListingsRoute
@@ -957,6 +1000,7 @@ export interface FileRoutesById {
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/security': typeof SecurityRoute
   '/seller-panel': typeof SellerPanelRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
@@ -965,6 +1009,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/team-login': typeof TeamLoginRoute
   '/terms': typeof TermsRoute
+  '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/verifications': typeof VerificationsRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -1056,8 +1101,11 @@ export interface FileRouteTypes {
     | '/coaching'
     | '/contact'
     | '/dashboard'
+    | '/faq'
     | '/forgot-password'
     | '/game-buddies'
+    | '/help'
+    | '/help-center'
     | '/how-it-works'
     | '/inbox'
     | '/listings'
@@ -1069,6 +1117,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/reset-password'
     | '/search'
+    | '/security'
     | '/seller-panel'
     | '/settings'
     | '/signup'
@@ -1077,6 +1126,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/team-login'
     | '/terms'
+    | '/trust-center'
     | '/verification'
     | '/verifications'
     | '/verify-email'
@@ -1166,8 +1216,11 @@ export interface FileRouteTypes {
     | '/coaching'
     | '/contact'
     | '/dashboard'
+    | '/faq'
     | '/forgot-password'
     | '/game-buddies'
+    | '/help'
+    | '/help-center'
     | '/how-it-works'
     | '/inbox'
     | '/listings'
@@ -1179,6 +1232,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/reset-password'
     | '/search'
+    | '/security'
     | '/seller-panel'
     | '/settings'
     | '/signup'
@@ -1187,6 +1241,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/team-login'
     | '/terms'
+    | '/trust-center'
     | '/verification'
     | '/verifications'
     | '/verify-email'
@@ -1275,8 +1330,11 @@ export interface FileRouteTypes {
     | '/coaching'
     | '/contact'
     | '/dashboard'
+    | '/faq'
     | '/forgot-password'
     | '/game-buddies'
+    | '/help'
+    | '/help-center'
     | '/how-it-works'
     | '/inbox'
     | '/listings'
@@ -1288,6 +1346,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/reset-password'
     | '/search'
+    | '/security'
     | '/seller-panel'
     | '/settings'
     | '/signup'
@@ -1296,6 +1355,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/team-login'
     | '/terms'
+    | '/trust-center'
     | '/verification'
     | '/verifications'
     | '/verify-email'
@@ -1387,8 +1447,11 @@ export interface RootRouteChildren {
   CoachingRoute: typeof CoachingRouteWithChildren
   ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRoute
+  FaqRoute: typeof FaqRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GameBuddiesRoute: typeof GameBuddiesRouteWithChildren
+  HelpRoute: typeof HelpRoute
+  HelpCenterRoute: typeof HelpCenterRoute
   HowItWorksRoute: typeof HowItWorksRoute
   InboxRoute: typeof InboxRoute
   ListingsRoute: typeof ListingsRoute
@@ -1400,6 +1463,7 @@ export interface RootRouteChildren {
   RefundPolicyRoute: typeof RefundPolicyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
+  SecurityRoute: typeof SecurityRoute
   SellerPanelRoute: typeof SellerPanelRoute
   SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
@@ -1408,6 +1472,7 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   TeamLoginRoute: typeof TeamLoginRoute
   TermsRoute: typeof TermsRoute
+  TrustCenterRoute: typeof TrustCenterRoute
   VerificationRoute: typeof VerificationRoute
   VerificationsRoute: typeof VerificationsRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
@@ -1450,6 +1515,13 @@ declare module '@tanstack/react-router' {
       path: '/verification'
       fullPath: '/verification'
       preLoaderRoute: typeof VerificationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trust-center': {
+      id: '/trust-center'
+      path: '/trust-center'
+      fullPath: '/trust-center'
+      preLoaderRoute: typeof TrustCenterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1506,6 +1578,13 @@ declare module '@tanstack/react-router' {
       path: '/seller-panel'
       fullPath: '/seller-panel'
       preLoaderRoute: typeof SellerPanelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -1585,6 +1664,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/help-center': {
+      id: '/help-center'
+      path: '/help-center'
+      fullPath: '/help-center'
+      preLoaderRoute: typeof HelpCenterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/game-buddies': {
       id: '/game-buddies'
       path: '/game-buddies'
@@ -1597,6 +1690,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -2443,8 +2543,11 @@ const rootRouteChildren: RootRouteChildren = {
   CoachingRoute: CoachingRouteWithChildren,
   ContactRoute: ContactRoute,
   DashboardRoute: DashboardRoute,
+  FaqRoute: FaqRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   GameBuddiesRoute: GameBuddiesRouteWithChildren,
+  HelpRoute: HelpRoute,
+  HelpCenterRoute: HelpCenterRoute,
   HowItWorksRoute: HowItWorksRoute,
   InboxRoute: InboxRoute,
   ListingsRoute: ListingsRoute,
@@ -2456,6 +2559,7 @@ const rootRouteChildren: RootRouteChildren = {
   RefundPolicyRoute: RefundPolicyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
+  SecurityRoute: SecurityRoute,
   SellerPanelRoute: SellerPanelRoute,
   SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
@@ -2464,6 +2568,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   TeamLoginRoute: TeamLoginRoute,
   TermsRoute: TermsRoute,
+  TrustCenterRoute: TrustCenterRoute,
   VerificationRoute: VerificationRoute,
   VerificationsRoute: VerificationsRoute,
   VerifyEmailRoute: VerifyEmailRoute,

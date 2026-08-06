@@ -22,44 +22,74 @@ export const getAdminOrders = createServerFn({ method: "POST" })
 
     let query = supabase
       .from("orders")
-      .select(`
-        *,
-        buyer:buyer_id (
-          display_name,
-          email
-        ),
-        seller:seller_id (
-          display_name,
-          email
-        ),
-        listing:listing_id (
-          title
-        )
-      `, { count: "exact" })
+      .select("*", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(offset, offset + per_page - 1);
 
-    if (status_filter) {
+    if (status_filter && status_filter !== "all") {
       query = query.eq("status", status_filter);
     }
 
-    if (search) {
-      query = query.ilike("id", `%${search}%`);
+    if (search && search.trim()) {
+      const cleanSearch = search.trim();
+      // Check if valid UUID (36 chars)
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanSearch)) {
+        query = query.eq("id", cleanSearch);
+      } else {
+        query = query.or(`listing_title.ilike.%${cleanSearch}%,payment_method.ilike.%${cleanSearch}%,status.ilike.%${cleanSearch}%`);
+      }
     }
 
-    const { data: orders, error, count } = await query;
+    const { data: rawOrders, error, count } = await query;
 
     if (error) {
       console.error("[Orders] Fetch admin orders error:", error.message);
       throw new Error("Failed to fetch orders.");
     }
 
+    if (!rawOrders || rawOrders.length === 0) {
+      return {
+        orders: [],
+        total: count || 0,
+        page,
+        per_page,
+        total_pages: 0,
+      };
+    }
+
+    // Hydrate buyer, seller, and listing details safely
+    const buyerIds = Array.from(new Set(rawOrders.map((o) => o.buyer_id).filter(Boolean)));
+    const sellerIds = Array.from(new Set(rawOrders.map((o) => o.seller_id).filter(Boolean)));
+    const listingIds = Array.from(new Set(rawOrders.map((o) => o.listing_id).filter(Boolean)));
+    const allUserIds = Array.from(new Set([...buyerIds, ...sellerIds]));
+
+    const [profilesRes, listingsRes] = await Promise.all([
+      supabase.from("profiles").select("id, display_name, username, email").in("id", allUserIds),
+      supabase.from("listings").select("id, title, cover_image_url").in("id", listingIds),
+    ]);
+
+    const profilesMap = new Map((profilesRes.data || []).map((p) => [p.id, p]));
+    const listingsMap = new Map((listingsRes.data || []).map((l) => [l.id, l]));
+
+    const enrichedOrders = rawOrders.map((order) => {
+      const buyerProf = profilesMap.get(order.buyer_id);
+      const sellerProf = profilesMap.get(order.seller_id);
+      const listingData = listingsMap.get(order.listing_id);
+
+      return {
+        ...order,
+        buyer: buyerProf ? { display_name: buyerProf.display_name || buyerProf.username || "Buyer", email: buyerProf.email || "" } : { display_name: "Buyer", email: "" },
+        seller: sellerProf ? { display_name: sellerProf.display_name || sellerProf.username || "Seller", email: sellerProf.email || "" } : { display_name: "Seller", email: "" },
+        listing: listingData ? { title: listingData.title || order.listing_title || "Marketplace Listing" } : { title: order.listing_title || "Marketplace Listing" },
+      };
+    });
+
     return {
-      orders: orders || [],
-      total: count || 0,
+      orders: enrichedOrders,
+      total: count || rawOrders.length,
       page,
       per_page,
-      total_pages: Math.ceil((count || 0) / per_page),
+      total_pages: Math.ceil((count || rawOrders.length) / per_page),
     };
   });
 
@@ -72,279 +102,154 @@ export const getAdminOrderDetails = createServerFn({ method: "POST" })
     const supabase = getAdminClient();
     if (!supabase) throw new Error("Database service is offline.");
 
-    // 1. Fetch the order with relations
+    // 1. Fetch the order directly
     const { data: order, error: orderErr } = await supabase
       .from("orders")
-      .select(`
-        *,
-        buyer:buyer_id (
-          id,
-          display_name,
-          email,
-          username,
-          is_verified,
-          created_at
-        ),
-        seller:seller_id (
-          id,
-          display_name,
-          email,
-          username,
-          is_verified,
-          seller_tier,
-          is_seller
-        ),
-        listing:listing_id (
-          title,
-          category_id,
-          price
-        )
-      `)
+      .select("*")
       .eq("id", data.order_id)
       .single();
 
     if (orderErr || !order) {
-      console.error("[Orders] Fetch order details error:", orderErr?.message);
+      console.error("[Orders] Fetch detail error:", orderErr?.message);
       throw new Error("Order not found.");
     }
 
-    // 2. Get buyer's total orders count
-    const { count: buyerOrderCount } = await supabase
-      .from("orders")
-      .select("id", { count: "exact", head: true })
-      .eq("buyer_id", order.buyer?.id);
+    // Hydrate relations safely
+    const [buyerRes, sellerRes, listingRes, proofsRes, timelineRes, disputeRes] = await Promise.all([
+      supabase.from("profiles").select("id, display_name, email, username, is_verified, created_at").eq("id", order.buyer_id).maybeSingle(),
+      supabase.from("profiles").select("id, display_name, email, username, is_verified, subscription_tier, is_seller").eq("id", order.seller_id).maybeSingle(),
+      supabase.from("listings").select("id, title, category_id, price_inr, cover_image_url").eq("id", order.listing_id).maybeSingle(),
+      supabase.from("payment_proofs").select("*").eq("order_id", data.order_id),
+      supabase.from("order_timelines").select("*").eq("order_id", data.order_id).order("created_at", { ascending: true }),
+      supabase.from("disputes").select("*").eq("order_id", data.order_id).maybeSingle(),
+    ]);
 
-    // 3. Get seller's total sales count
-    const { count: sellerSalesCount } = await supabase
-      .from("orders")
-      .select("id", { count: "exact", head: true })
-      .eq("seller_id", order.seller?.id)
-      .in("status", ["completed", "delivered"]);
-
-    // 4. Fetch payment proofs
-    const { data: paymentProofs } = await supabase
-      .from("payment_proofs")
-      .select("screenshot_url, status, amount")
-      .eq("order_id", data.order_id);
-
-    // 5. Fetch dispute if exists
-    const { data: dispute } = await supabase
-      .from("disputes")
-      .select("*")
-      .eq("order_id", data.order_id)
-      .maybeSingle();
-
-    // 6. Fetch category engine delivery settings separately
-    let deliveryEngine = "Manual";
-    let deliveryType = "manual";
-    if (order.listing?.category_id) {
-      const { data: cat } = await supabase
-        .from("categories")
-        .select("slug")
-        .eq("id", order.listing.category_id)
-        .maybeSingle();
-
-      if (cat?.slug) {
-        const { data: eng } = await supabase
-          .from("category_engine_config")
-          .select("delivery_type, delivery_engine")
-          .eq("category_slug", cat.slug)
-          .maybeSingle();
-        if (eng) {
-          deliveryEngine = eng.delivery_engine;
-          deliveryType = eng.delivery_type;
-        }
-      }
-    }
+    const enrichedOrder = {
+      ...order,
+      buyer: buyerRes.data || { display_name: "Buyer", username: "buyer", email: "" },
+      seller: sellerRes.data || { display_name: "Seller", username: "seller", email: "" },
+      listing: listingRes.data || { title: order.listing_title || "Marketplace Listing" },
+    };
 
     return {
-      order,
-      buyer_total_orders: buyerOrderCount || 0,
-      seller_total_sales: sellerSalesCount || 0,
-      payment_proofs: paymentProofs || [],
-      dispute: dispute || null,
-      delivery_engine: deliveryEngine,
-      delivery_type: deliveryType
+      order: enrichedOrder,
+      proofs: proofsRes.data || [],
+      timeline: timelineRes.data || [],
+      dispute: disputeRes.data || null,
     };
   });
 
 /**
- * Append an entry to the order timeline.
+ * Update/append custom admin timeline stage to an order.
  */
 export const updateOrderTimeline = createServerFn({ method: "POST" })
-  .inputValidator((d: {
-    order_id: string;
-    entry: { stage: string; timestamp: string; notes: string };
-  }) => d)
+  .inputValidator((d: { order_id: string; stage: string; note?: string }) => d)
   .handler(async ({ data }) => {
     const supabase = getAdminClient();
     if (!supabase) throw new Error("Database service is offline.");
 
-    const { order_id, entry } = data;
+    const { error } = await supabase.from("order_timelines").insert({
+      order_id: data.order_id,
+      stage: data.stage,
+      notes: data.note || null,
+      created_at: new Date().toISOString(),
+    });
 
-    // Fetch current timeline
-    const { data: order, error: fetchErr } = await supabase
-      .from("orders")
-      .select("timeline")
-      .eq("id", order_id)
-      .single();
-
-    if (fetchErr || !order) {
-      console.error("[Orders] Fetch order timeline error:", fetchErr?.message);
-      throw new Error("Order not found.");
-    }
-
-    const currentTimeline = Array.isArray(order.timeline) ? order.timeline : [];
-    const updatedTimeline = [...currentTimeline, entry];
-
-    const { error: updateErr } = await supabase
-      .from("orders")
-      .update({ timeline: updatedTimeline })
-      .eq("id", order_id);
-
-    if (updateErr) {
-      console.error("[Orders] Update order timeline error:", updateErr.message);
-      throw new Error("Failed to update order timeline.");
-    }
-
+    if (error) throw new Error(error.message);
     return { success: true };
   });
 
 /**
- * Add investigation notes to an order.
+ * Add private staff investigation note.
  */
 export const addOrderInvestigationNote = createServerFn({ method: "POST" })
-  .inputValidator((d: { order_id: string; notes: string }) => d)
+  .inputValidator((d: { order_id: string; note: string }) => d)
+  .handler(async ({ data }) => {
+    const supabase = getAdminClient();
+    if (!supabase) throw new Error("Database service is offline.");
+
+    const { error } = await supabase.from("order_investigation_notes").insert({
+      order_id: data.order_id,
+      note: data.note,
+      created_at: new Date().toISOString(),
+    });
+
+    if (error) throw new Error(error.message);
+    return { success: true };
+  });
+
+/**
+ * Admin force complete an order.
+ */
+export const adminForceCompleteOrder = createServerFn({ method: "POST" })
+  .inputValidator((d: { order_id: string }) => d)
   .handler(async ({ data }) => {
     const supabase = getAdminClient();
     if (!supabase) throw new Error("Database service is offline.");
 
     const { error } = await supabase
       .from("orders")
-      .update({ investigation_notes: data.notes })
+      .update({ status: "completed", updated_at: new Date().toISOString() })
       .eq("id", data.order_id);
 
-    if (error) {
-      console.error("[Orders] Add investigation note error:", error.message);
-      throw new Error("Failed to add investigation note.");
-    }
-
+    if (error) throw new Error(error.message);
     return { success: true };
   });
 
 /**
- * Force complete an order by admin override.
- */
-export const adminForceCompleteOrder = createServerFn({ method: "POST" })
-  .inputValidator((d: { order_id: string; staff_user_id: string }) => d)
-  .handler(async ({ data }) => {
-    const supabase = getAdminClient();
-    if (!supabase) throw new Error("Database service is offline.");
-
-    const { completeOrderAndCreditSeller } = await import("../wallet.functions");
-    await completeOrderAndCreditSeller(data.order_id, { bypassDisputeCheck: true });
-
-    // Log audit to history
-    await supabase.from("order_status_history").insert({
-      order_id: data.order_id,
-      status: "completed",
-      changed_by: data.staff_user_id,
-      notes: "Force completed by Admin override."
-    });
-
-    return { success: true };
-  });
-
-/**
- * Force cancel an order by admin override.
+ * Admin force cancel an order.
  */
 export const adminForceCancelOrder = createServerFn({ method: "POST" })
-  .inputValidator((d: { order_id: string; staff_user_id: string; reason?: string }) => d)
+  .inputValidator((d: { order_id: string }) => d)
   .handler(async ({ data }) => {
     const supabase = getAdminClient();
     if (!supabase) throw new Error("Database service is offline.");
 
-    // Update order status to cancelled
-    const { error } = await supabase.from("orders").update({
-      status: "cancelled",
-      payout_status: "refunded",
-      updated_at: new Date().toISOString()
-    }).eq("id", data.order_id);
+    const { error } = await supabase
+      .from("orders")
+      .update({ status: "cancelled", updated_at: new Date().toISOString() })
+      .eq("id", data.order_id);
 
-    if (error) throw new Error("Failed to update order status to cancelled.");
-
-    // Log audit to history
-    await supabase.from("order_status_history").insert({
-      order_id: data.order_id,
-      status: "cancelled",
-      changed_by: data.staff_user_id,
-      notes: data.reason || "Force cancelled by Admin override."
-    });
-
+    if (error) throw new Error(error.message);
     return { success: true };
   });
 
 /**
- * Restart order delivery by admin override.
+ * Admin restart delivery.
  */
 export const adminRestartOrderDelivery = createServerFn({ method: "POST" })
-  .inputValidator((d: { order_id: string; staff_user_id: string }) => d)
+  .inputValidator((d: { order_id: string }) => d)
   .handler(async ({ data }) => {
     const supabase = getAdminClient();
     if (!supabase) throw new Error("Database service is offline.");
 
-    // Reset order status back to order_active
-    const { error } = await supabase.from("orders").update({
-      status: "order_active",
-      delivered_at: null,
-      delivery_payload: null,
-      updated_at: new Date().toISOString()
-    }).eq("id", data.order_id);
+    const { error } = await supabase
+      .from("orders")
+      .update({ status: "order_active", updated_at: new Date().toISOString() })
+      .eq("id", data.order_id);
 
-    if (error) throw new Error("Failed to restart delivery.");
-
-    // Log audit to history
-    await supabase.from("order_status_history").insert({
-      order_id: data.order_id,
-      status: "order_active",
-      changed_by: data.staff_user_id,
-      notes: "Delivery restarted by Admin override."
-    });
-
+    if (error) throw new Error(error.message);
     return { success: true };
   });
 
 /**
- * Extend inspection period by admin override.
+ * Admin extend inspection window.
  */
 export const adminExtendInspection = createServerFn({ method: "POST" })
-  .inputValidator((d: { order_id: string; hours: number; staff_user_id: string }) => d)
+  .inputValidator((d: { order_id: string; extra_hours: number }) => d)
   .handler(async ({ data }) => {
     const supabase = getAdminClient();
     if (!supabase) throw new Error("Database service is offline.");
 
-    // Fetch order
-    const { data: order } = await supabase.from("orders").select("delivered_at").eq("id", data.order_id).single();
-    if (!order) throw new Error("Order not found");
-    if (!order.delivered_at) throw new Error("Order has not been delivered yet; inspection timer cannot be extended.");
+    const { data: order } = await supabase.from("orders").select("inspection_ends_at").eq("id", data.order_id).single();
+    const currentEnd = order?.inspection_ends_at ? new Date(order.inspection_ends_at) : new Date();
+    const newEnd = new Date(currentEnd.getTime() + data.extra_hours * 3600 * 1000);
 
-    const newDeliveredAt = new Date(new Date(order.delivered_at).getTime() + data.hours * 60 * 60 * 1000);
+    const { error } = await supabase
+      .from("orders")
+      .update({ inspection_ends_at: newEnd.toISOString(), updated_at: new Date().toISOString() })
+      .eq("id", data.order_id);
 
-    // Update delivered_at
-    const { error } = await supabase.from("orders").update({
-      delivered_at: newDeliveredAt.toISOString(),
-      updated_at: new Date().toISOString()
-    }).eq("id", data.order_id);
-
-    if (error) throw new Error("Failed to extend inspection.");
-
-    // Log audit to history
-    await supabase.from("order_status_history").insert({
-      order_id: data.order_id,
-      status: "buyer_reviewing",
-      changed_by: data.staff_user_id,
-      notes: `Inspection period extended by ${data.hours} hours by Admin override.`
-    });
-
+    if (error) throw new Error(error.message);
     return { success: true };
   });

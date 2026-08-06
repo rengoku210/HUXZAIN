@@ -4,264 +4,182 @@ import { getSupabase } from "@/lib/supabase-client";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ListingCard } from "@/components/site/ListingCard";
-import { primaryCategories, getDbSlugFromUiSlug } from "@/lib/marketplace-data";
-import { ChevronRight, PackageOpen, Search } from "lucide-react";
-import type { Category } from "@/lib/marketplace/categoryService";
+import { primaryCategories, getDbSlugFromUiSlug, getUiSlugFromDbSlug } from "@/lib/marketplace-data";
+import { Search as SearchIcon, Filter, X, Store, Star, ArrowRight, ShieldCheck, CheckCircle2, ChevronRight } from "lucide-react";
 import type { ListingLike } from "@/lib/marketplace/listing-adapter";
 
 export const Route = createFileRoute("/search")({
-  validateSearch: (s: Record<string, unknown>): { q?: string; category?: string } => ({
+  head: () => ({ meta: [{ title: "Search Marketplace — HUXZAIN" }] }),
+  validateSearch: (s: Record<string, unknown>): { q?: string; category?: string; seller?: string } => ({
     q: typeof s.q === "string" ? s.q : undefined,
     category: typeof s.category === "string" ? s.category : undefined,
-  }),
-  head: () => ({
-    meta: [
-      { title: "Search Marketplace — HUXZAIN" },
-      {
-        name: "description",
-        content: "Search the HUXZAIN marketplace for accounts, currency, boosting, gift cards, subscriptions, hosting, design, programming and more.",
-      },
-      {
-        name: "robots",
-        content: "noindex, follow",
-      },
-    ],
+    seller: typeof s.seller === "string" ? s.seller : undefined,
   }),
   component: SearchPage,
 });
 
 function SearchPage() {
-  const { q = "", category = "" } = Route.useSearch();
+  const { q = "", category = "", seller = "" } = Route.useSearch();
   const navigate = useNavigate();
-
-  const [listings, setListings] = useState<ListingLike[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [queryText, setQueryText] = useState(q || seller || "");
   const [selectedCatSlug, setSelectedCatSlug] = useState(category || "all");
-  const [searchVal, setSearchVal] = useState(q);
+  const [listings, setListings] = useState<ListingLike[]>([]);
+  const [matchedProfiles, setMatchedProfiles] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setSearchVal(q);
-  }, [q]);
-
-  useEffect(() => {
+    setQueryText(q || seller || "");
     setSelectedCatSlug(category || "all");
-  }, [category]);
+  }, [q, category, seller]);
 
   useEffect(() => {
     let active = true;
-    async function executeSearch() {
-      setLoading(true);
+    const executeSearch = async () => {
       const supabase = getSupabase();
       if (!supabase) {
-        setListings([]);
         setLoading(false);
         return;
       }
+      setLoading(true);
 
       try {
-        // 1. Fetch categories
-        const { data: allCats } = await supabase
-          .from("categories")
-          .select("*")
-          .order("sort_order")
-          .order("name");
-        const cats = (allCats ?? []) as Category[];
-        if (active) setCategories(cats);
+        const cleanQ = (queryText || "").trim();
+        let sellerIds: string[] = [];
 
-        // 2. Pre-resolve category search
-        let matchedCatIds: string[] = [];
-        if (q) {
-          const categoryMatches = cats.filter(c => 
-            c.name.toLowerCase().includes(q.toLowerCase()) || 
-            c.slug.toLowerCase().includes(q.toLowerCase())
-          );
-          matchedCatIds = categoryMatches.map(c => c.id);
+        if (cleanQ) {
+          const { data: pData } = await supabase
+            .from("profiles")
+            .select("id, display_name, username, avatar_url, is_verified")
+            .or(`username.ilike.%${cleanQ}%,display_name.ilike.%${cleanQ}%`);
+          
+          if (pData && active) {
+            setMatchedProfiles(pData);
+            sellerIds = pData.map(p => p.id);
+          }
+        } else {
+          if (active) setMatchedProfiles([]);
         }
 
-        // 3. Filter by category parameter if chosen
-        let filterCatId: string | null = null;
-        if (selectedCatSlug && selectedCatSlug !== "all") {
-          const mappedDbSlug = getDbSlugFromUiSlug(selectedCatSlug);
-          const matched = cats.find(c => c.slug === mappedDbSlug);
-          if (matched) {
-            filterCatId = matched.id;
+        let matchedCatIds: string[] = [];
+        if (cleanQ) {
+          const { data: catData } = await supabase.from("categories").select("id, name, slug");
+          if (catData) {
+            const matches = catData.filter(
+              (c) => c.name.toLowerCase().includes(cleanQ.toLowerCase()) || c.slug.toLowerCase().includes(cleanQ.toLowerCase())
+            );
+            matchedCatIds = matches.map((c) => c.id);
           }
         }
 
-        // 4. Build listing query
+        let filterCatId: string | null = null;
+        if (selectedCatSlug && selectedCatSlug !== "all") {
+          const dbSlug = getDbSlugFromUiSlug(selectedCatSlug);
+          const { data: catRow } = await supabase.from("categories").select("id").eq("slug", dbSlug).maybeSingle();
+          if (catRow) filterCatId = catRow.id;
+        }
+
         let query = supabase
           .from("listings")
           .select("*, profiles(id, display_name, username, subscription_tier, is_verified), categories:category_id(id, name, slug)")
           .eq("status", "active")
           .or("expiry_date.is.null,expiry_date.gt." + new Date().toISOString())
-          .order("boost_score", { ascending: false })
           .order("created_at", { ascending: false });
 
         if (filterCatId) {
           query = query.eq("category_id", filterCatId);
         }
 
-        if (q) {
-          let orFilter = `title.ilike.%${q}%,description.ilike.%${q}%,seo_keywords.ilike.%${q}%,tags.cs.["${q}"]`;
-          // If we also resolved category IDs, include them in the OR
+        if (cleanQ) {
+          let orFilter = `title.ilike.%${cleanQ}%,description.ilike.%${cleanQ}%`;
           if (matchedCatIds.length > 0 && !filterCatId) {
             orFilter += `,category_id.in.(${matchedCatIds.join(",")})`;
+          }
+          if (sellerIds.length > 0) {
+            orFilter += `,seller_id.in.(${sellerIds.join(",")})`;
           }
           query = query.or(orFilter);
         }
 
         const { data: listData } = await query;
-        if (!active) return;
-
-        let fetchedListings = (listData ?? []) as ListingLike[];
-
-        // Apply Sponsor/Boost badges
-        try {
-          const { data: pushBoosts } = await supabase
-            .from("listing_boosts")
-            .select("listing_id")
-            .eq("boost_type", "push_to_top")
-            .eq("status", "active")
-            .gt("ends_at", new Date().toISOString());
-
-          const boostedIds = pushBoosts ? pushBoosts.map((b: any) => b.listing_id) : [];
-          if (boostedIds.length > 0) {
-            fetchedListings = fetchedListings.map(l => {
-              if (boostedIds.includes(l.id)) {
-                return { ...l, badge: "Sponsored" };
-              }
-              return l;
-            });
-          }
-
-          // Sort out-of-stock listings to the bottom, and sponsored first
-          fetchedListings.sort((a, b) => {
-            const aStock = a.stock ?? 1;
-            const bStock = b.stock ?? 1;
-            if (aStock === 0 && bStock !== 0) return 1;
-            if (aStock !== 0 && bStock === 0) return -1;
-
-            const aBoosted = boostedIds.includes(a.id);
-            const bBoosted = boostedIds.includes(b.id);
-            if (aBoosted && !bBoosted) return -1;
-            if (!aBoosted && bBoosted) return 1;
-            return 0;
-          });
-        } catch (err) {
-          console.error("Failed to apply search priority boosts:", err);
-          // Fallback stock sorting if boosts check fails
-          fetchedListings.sort((a, b) => {
-            const aStock = a.stock ?? 1;
-            const bStock = b.stock ?? 1;
-            if (aStock === 0 && bStock !== 0) return 1;
-            if (aStock !== 0 && bStock === 0) return -1;
-            return 0;
-          });
-        }
-
-        setListings(fetchedListings);
+        if (active) setListings((listData ?? []) as ListingLike[]);
       } catch (err) {
-        console.error("Search execution failed:", err);
-        setListings([]);
+        console.error("Search error:", err);
       } finally {
         if (active) setLoading(false);
       }
-    }
+    };
 
     void executeSearch();
-    return () => {
-      active = false;
-    };
-  }, [q, selectedCatSlug]);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    navigate({
-      to: "/search",
-      search: {
-        q: searchVal || undefined,
-        category: selectedCatSlug === "all" ? undefined : selectedCatSlug,
-      },
-    });
-  };
+    return () => { active = false; };
+  }, [q, seller, selectedCatSlug, queryText]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#060709]">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Header />
-      <main className="flex-1 container-page py-10">
-        
-        {/* Search Header Controls */}
-        <div className="mb-10 p-6 rounded-2xl border border-border bg-surface/30 backdrop-blur-md">
-          <form onSubmit={handleSearchSubmit} className="flex flex-col md:flex-row gap-4 items-stretch">
-            <div className="flex-1 relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-muted-foreground" />
+      <main className="flex-1 container-page py-8 space-y-6">
+        <div className="space-y-4 text-left">
+          <h1 className="text-2xl font-bold font-display flex items-center gap-2">
+            <SearchIcon className="size-6 text-gold" />
+            Marketplace Search
+          </h1>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
               <input
                 type="text"
-                value={searchVal}
-                onChange={(e) => setSearchVal(e.target.value)}
-                placeholder="Search for digital accounts, items, services..."
-                className="w-full h-12 pl-12 pr-4 rounded-xl bg-surface/50 border border-border focus:border-gold/50 outline-none text-sm transition-colors text-white"
+                placeholder="Search listings..."
+                value={queryText}
+                onChange={(e) => setQueryText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") navigate({ search: { q: queryText, category: selectedCatSlug === "all" ? undefined : selectedCatSlug } });
+                }}
+                className="w-full h-11 pl-10 pr-4 rounded-xl bg-surface border border-border text-sm outline-none"
               />
+              <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             </div>
-            
-            <div className="w-full md:w-64">
-              <select
-                value={selectedCatSlug}
-                onChange={(e) => setSelectedCatSlug(e.target.value)}
-                className="w-full h-12 px-4 rounded-xl bg-surface/50 border border-border focus:border-gold/50 outline-none text-sm text-white"
-              >
-                <option value="all">All Categories</option>
-                {primaryCategories.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-            
-            <button
-              type="submit"
-              className="h-12 px-8 rounded-xl bg-gold text-primary-foreground font-bold hover:brightness-110 active:scale-95 transition-all text-sm shrink-0 cursor-pointer"
+            <select
+              value={selectedCatSlug}
+              onChange={(e) => setSelectedCatSlug(e.target.value)}
+              className="h-11 px-4 rounded-xl bg-surface border border-border text-xs font-semibold outline-none"
             >
-              Search
-            </button>
-          </form>
+              <option value="all">All Categories</option>
+              {primaryCategories.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
+            </select>
+          </div>
         </div>
 
-        {/* Results Listings */}
-        <section>
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-xl font-display font-bold">
-              {q || (selectedCatSlug !== "all") 
-                ? `Results for "${q || selectedCatSlug.replace(/-/g, " ")}"` 
-                : "All Listings"} 
-              <span className="text-sm font-normal text-muted-foreground ml-2">
-                ({listings.length} matches)
-              </span>
-            </h1>
-          </div>
-
-          {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {[...Array(6)].map((_, i) => (
-                <div
-                  key={i}
-                  className="rounded-2xl border border-border bg-surface/40 h-64 animate-pulse"
-                />
+        {matchedProfiles.length > 0 && (
+          <section className="mb-10">
+            <h2 className="text-xl font-display font-bold mb-4">Sellers</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {matchedProfiles.map(p => (
+                <Link key={p.id} to={`/user/${p.username}`} className="flex items-center gap-4 p-4 rounded-xl border border-border bg-surface/30 hover:bg-surface/50 transition-colors">
+                  <div className="size-12 rounded-full overflow-hidden bg-surface flex-shrink-0">
+                    {p.avatar_url ? <img src={p.avatar_url} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center font-bold text-xl text-muted-foreground">{p.username.charAt(0).toUpperCase()}</div>}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="font-bold truncate text-white">{p.display_name || p.username}</h3>
+                      {p.is_verified && <div className="size-4 bg-gold rounded-full" />}
+                    </div>
+                    <p className="text-sm text-muted-foreground truncate">@{p.username}</p>
+                  </div>
+                  <ChevronRight className="size-5 text-muted-foreground" />
+                </Link>
               ))}
             </div>
+          </section>
+        )}
+
+        <div className="space-y-4">
+          <h2 className="text-lg font-bold font-display">Listings Results</h2>
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {[...Array(6)].map((_, i) => <div key={i} className="rounded-2xl border border-border bg-surface/40 h-64 animate-pulse" />)}
+            </div>
           ) : listings.length === 0 ? (
-            <div className="py-20 flex flex-col items-center justify-center gap-6">
-              <div className="size-20 rounded-2xl border border-border bg-surface/40 flex items-center justify-center">
-                <PackageOpen className="size-10 text-muted-foreground" />
-              </div>
-              <div className="text-center max-w-sm">
-                <h2 className="font-display text-xl font-bold">No listings found</h2>
-                <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                  We couldn't find any active listings matching your query. Try broadening your keywords or changing the category.
-                </p>
-              </div>
+            <div className="p-12 text-center rounded-2xl border border-border bg-surface/30 space-y-3">
+              <SearchIcon className="size-10 text-muted-foreground mx-auto" />
+              <div className="font-bold text-base">No listings found</div>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -270,8 +188,7 @@ function SearchPage() {
               ))}
             </div>
           )}
-        </section>
-
+        </div>
       </main>
       <Footer />
     </div>

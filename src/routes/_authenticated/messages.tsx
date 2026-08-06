@@ -423,19 +423,58 @@ function MessagesPage() {
 
       setConversations(mapped);
 
+      // Fetch target order if orderId is in URL search params
+      let targetOrder: any = null;
+      if (orderId) {
+        const { data: to } = await supabase.from("orders").select("*, listings(*)").eq("id", orderId).single();
+        targetOrder = to;
+      }
+
       // Handle auto-selection logic
-      if (autoSelectId) {
+      if (orderId && targetOrder) {
+        let found = mapped.find((c) => c.order_id === orderId);
+        if (!found && autoSelectId) {
+          found = mapped.find((c) => c.id === autoSelectId);
+        }
+        if (!found) {
+          found = mapped.find((c) => c.buyer_id === targetOrder.buyer_id && c.seller_id === targetOrder.seller_id);
+        }
+
+        if (found) {
+          found.order = targetOrder;
+          found.order_id = targetOrder.id;
+          setActiveConv(found);
+        } else {
+          const virtualConv: Conversation = {
+            id: autoSelectId || "virtual-" + orderId,
+            buyer_id: targetOrder.buyer_id,
+            seller_id: targetOrder.seller_id,
+            listing_id: targetOrder.listing_id,
+            order_id: targetOrder.id,
+            subject: targetOrder.listings?.title || "Order",
+            last_message_at: new Date().toISOString(),
+            last_message_preview: "",
+            buyer_unread: 0,
+            seller_unread: 0,
+            created_at: new Date().toISOString(),
+            order: targetOrder,
+            listing: targetOrder.listings,
+            otherUser: {
+              display_name: "User",
+              username: "user",
+              avatar_url: null,
+            }
+          };
+          setActiveConv(virtualConv);
+        }
+      } else if (autoSelectId) {
         // First try matching by conversation ID (from RPC result)
         let found = mapped.find((c) => c.id === autoSelectId);
-        // Fallback: try matching by order_id (from URL search param)
-        if (!found && orderId) {
-          found = mapped.find((c) => c.order_id === orderId);
-        }
         if (found) {
           setActiveConv(found);
         } else {
           // Don't silently select a different order's conversation
-          toast.error("Could not find the requested order conversation.");
+          toast.error("Could not find the requested conversation.");
           if (mapped.length > 0 && !activeConv) {
             setActiveConv(mapped[0]);
           }
@@ -462,6 +501,8 @@ function MessagesPage() {
       const targetOrderId = orderId as string;
       console.log("[Chat] Processing order chat intent for order ID:", targetOrderId);
       try {
+        const { data: targetOrder } = await supabase.from("orders").select("*, listings(*)").eq("id", targetOrderId).single();
+
         // Idempotently get-or-create the conversation for this order. Runs
         // server-side (SECURITY DEFINER) so it works for the buyer or the seller,
         // regardless of email-verification, and is race-safe against the
@@ -471,6 +512,10 @@ function MessagesPage() {
           .single();
 
         if (error || !conv) throw error ?? new Error("Failed to open order conversation");
+
+        if (targetOrder) {
+          await supabase.from("conversations").update({ order_id: targetOrderId }).eq("id", (conv as any).id);
+        }
 
         await loadConversations((conv as { id: string }).id);
         setMobileView("chat");

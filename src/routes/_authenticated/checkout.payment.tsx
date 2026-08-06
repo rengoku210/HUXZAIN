@@ -99,6 +99,7 @@ function UnifiedPaymentPage() {
   const [loadingListing, setLoadingListing] = useState(false);
   const { config: financeConfig } = useFinanceConfig();
   const [orderId, setOrderId] = useState<string | null>(orderIdParam || null);
+  const [existingOrder, setExistingOrder] = useState<any>(null);
   const [buyerProtectionSelected, setBuyerProtectionSelected] = useState<boolean>(true);
  
   // Flow & Upload State
@@ -127,17 +128,22 @@ function UnifiedPaymentPage() {
       try {
         let resolvedListingId = listingIdParam;
 
-        // If listingId is missing but orderId is present, resolve it from the orders table
-        if (!resolvedListingId && orderIdParam) {
-          const { data: ordData, error: ordErr } = await supabase
+        // If orderId is present, resolve it from the orders table
+        if (orderIdParam) {
+          const { data: ord, error: ordErr } = await supabase
             .from("orders")
-            .select("listing_id")
+            .select("*, listings(*)")
             .eq("id", orderIdParam)
-            .maybeSingle();
+            .single();
 
-          if (ordErr) throw ordErr;
-          if (ordData) {
-            resolvedListingId = ordData.listing_id;
+          if (!ordErr && ord) {
+            setExistingOrder(ord);
+            if (ord.listings) {
+              setListing(ord.listings);
+            }
+            if (!resolvedListingId) {
+              resolvedListingId = ord.listing_id;
+            }
           }
         }
 
@@ -146,24 +152,30 @@ function UnifiedPaymentPage() {
           return;
         }
 
-        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(resolvedListingId);
-        
-        let query = supabase.from("listings").select("*");
-        if (isUuid) {
-          query = query.eq("id", resolvedListingId);
+        // Only fetch listing if we didn't already get it from existingOrder.listings
+        let listData = null;
+        if (existingOrder?.listings) {
+          listData = existingOrder.listings;
         } else {
-          query = query.eq("slug", resolvedListingId);
+          const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(resolvedListingId);
+          
+          let query = supabase.from("listings").select("*");
+          if (isUuid) {
+            query = query.eq("id", resolvedListingId);
+          } else {
+            query = query.eq("slug", resolvedListingId);
+          }
+  
+          const { data, error: listErr } = await query.maybeSingle();
+  
+          if (listErr) throw listErr;
+          if (!data || data.status !== "active") {
+            toast.error("This listing is not available for purchase.");
+            return;
+          }
+          listData = data;
+          setListing(listData);
         }
- 
-        const { data: listData, error: listErr } = await query.maybeSingle();
- 
-        if (listErr) throw listErr;
-        if (!listData || listData.status !== "active") {
-          toast.error("This listing is not available for purchase.");
-          return;
-        }
- 
-        setListing(listData);
  
         // Fetch seller profile (+ plan for the Transaction Summary commission tier)
         if (listData.seller_id) {
@@ -199,15 +211,17 @@ function UnifiedPaymentPage() {
   // Determine pricing and titles
   const checkoutTitle = isSubscription 
     ? `${planMeta.label} Platform Tier Upgrade`
-    : titleParam || listing?.title || "Marketplace Product Checkout";
+    : titleParam || existingOrder?.listing_title || listing?.title || "Marketplace Product Checkout";
  
   const rawPrice = isSubscription
     ? (dbPlan ? dbPlan.monthly_price_inr : planMeta.monthly)
-    : priceParam
-      ? parseFloat(priceParam)
-      : listing
-        ? (listing.price_cents ? listing.price_cents / 100 : 0)
-        : 0;
+    : existingOrder?.amount_inr || existingOrder?.amount_total
+      ? (existingOrder.amount_inr ?? existingOrder.amount_total)
+      : priceParam
+        ? parseFloat(priceParam)
+        : listing
+          ? (listing.price_inr ?? listing.price ?? (listing.price_cents ? listing.price_cents / 100 : 0))
+          : 0;
  
   const checkoutPrice = isNaN(rawPrice) ? 0 : rawPrice;
 
@@ -222,7 +236,7 @@ function UnifiedPaymentPage() {
         })
       : null;
 
-  const paymentAmount = transactionSummary ? transactionSummary.buyerPaysInr : checkoutPrice;
+  const paymentAmount = existingOrder?.amount_inr ? existingOrder.amount_inr : transactionSummary ? transactionSummary.buyerPaysInr : checkoutPrice;
  
   const sellerName = isSubscription
     ? "HUXZAIN Platform"
