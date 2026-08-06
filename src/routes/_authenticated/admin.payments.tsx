@@ -352,7 +352,6 @@ function AdminPayments() {
 
     const isHighRisk =
       paymentScore?.risk_level === "High Risk" ||
-      paymentScore?.risk_level === "HIGH RISK" ||
       (paymentScore && paymentScore.score < 50) ||
       activeProof.ocr_risk_level === "High Risk" ||
       activeProof.ocr_risk_level === "HIGH RISK" ||
@@ -1730,7 +1729,6 @@ function AdminPayments() {
       {showApproveModal && activeProof && (() => {
         const isHighRisk =
           paymentScore?.risk_level === "High Risk" ||
-          paymentScore?.risk_level === "HIGH RISK" ||
           (paymentScore && paymentScore.score < 50) ||
           activeProof.ocr_risk_level === "High Risk" ||
           activeProof.ocr_risk_level === "HIGH RISK" ||
