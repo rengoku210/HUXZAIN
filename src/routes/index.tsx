@@ -477,7 +477,7 @@ function PromotionBanners() {
                   />
                 ))}
               </div>
-              <span className="text-[11px] font-bold text-white/90">10K+ Active Gamers</span>
+              <span className="text-[11px] font-bold text-white/90">Verified Gaming Community</span>
             </div>
           </div>
         </div>

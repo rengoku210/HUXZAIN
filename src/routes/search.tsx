@@ -4,8 +4,8 @@ import { getSupabase } from "@/lib/supabase-client";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ListingCard } from "@/components/site/ListingCard";
-import { primaryCategories, getDbSlugFromUiSlug, getUiSlugFromDbSlug } from "@/lib/marketplace-data";
-import { Search as SearchIcon, Filter, X, Store, Star, ArrowRight, ShieldCheck, CheckCircle2, ChevronRight } from "lucide-react";
+import { primaryCategories, getDbSlugFromUiSlug } from "@/lib/marketplace-data";
+import { Search as SearchIcon, ChevronRight } from "lucide-react";
 import type { ListingLike } from "@/lib/marketplace/listing-adapter";
 
 export const Route = createFileRoute("/search")({
@@ -44,28 +44,31 @@ function SearchPage() {
 
       try {
         const cleanQ = (queryText || "").trim();
+        const safeQ = cleanQ.replace(/[,()]/g, "");
         let sellerIds: string[] = [];
 
-        if (cleanQ) {
+        if (safeQ) {
           const { data: pData } = await supabase
             .from("profiles")
-            .select("id, display_name, username, avatar_url, is_verified")
-            .or(`username.ilike.%${cleanQ}%,display_name.ilike.%${cleanQ}%`);
+            .select("id, display_name, username, avatar_url, is_verified, rating_avg")
+            .or(`username.ilike.%${safeQ}%,display_name.ilike.%${safeQ}%`);
           
           if (pData && active) {
             setMatchedProfiles(pData);
-            sellerIds = pData.map(p => p.id);
+            sellerIds = pData.map((p) => p.id);
           }
         } else {
           if (active) setMatchedProfiles([]);
         }
 
         let matchedCatIds: string[] = [];
-        if (cleanQ) {
+        if (safeQ) {
           const { data: catData } = await supabase.from("categories").select("id, name, slug");
           if (catData) {
             const matches = catData.filter(
-              (c) => c.name.toLowerCase().includes(cleanQ.toLowerCase()) || c.slug.toLowerCase().includes(cleanQ.toLowerCase())
+              (c) =>
+                (c.name || "").toLowerCase().includes(safeQ.toLowerCase()) ||
+                (c.slug || "").toLowerCase().includes(safeQ.toLowerCase())
             );
             matchedCatIds = matches.map((c) => c.id);
           }
@@ -89,8 +92,8 @@ function SearchPage() {
           query = query.eq("category_id", filterCatId);
         }
 
-        if (cleanQ) {
-          let orFilter = `title.ilike.%${cleanQ}%,description.ilike.%${cleanQ}%`;
+        if (safeQ) {
+          let orFilter = `title.ilike.%${safeQ}%,description.ilike.%${safeQ}%`;
           if (matchedCatIds.length > 0 && !filterCatId) {
             orFilter += `,category_id.in.(${matchedCatIds.join(",")})`;
           }
@@ -110,7 +113,9 @@ function SearchPage() {
     };
 
     void executeSearch();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [q, seller, selectedCatSlug, queryText]);
 
   return (
@@ -130,7 +135,14 @@ function SearchPage() {
                 value={queryText}
                 onChange={(e) => setQueryText(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") navigate({ search: { q: queryText, category: selectedCatSlug === "all" ? undefined : selectedCatSlug } as any });
+                  if (e.key === "Enter") {
+                    navigate({
+                      search: {
+                        q: queryText,
+                        category: selectedCatSlug === "all" ? undefined : selectedCatSlug,
+                      } as any,
+                    });
+                  }
                 }}
                 className="w-full h-11 pl-10 pr-4 rounded-xl bg-surface border border-border text-sm outline-none"
               />
@@ -142,7 +154,11 @@ function SearchPage() {
               className="h-11 px-4 rounded-xl bg-surface border border-border text-xs font-semibold outline-none"
             >
               <option value="all">All Categories</option>
-              {primaryCategories.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
+              {primaryCategories.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.title}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -151,21 +167,37 @@ function SearchPage() {
           <section className="mb-10">
             <h2 className="text-xl font-display font-bold mb-4">Sellers</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {matchedProfiles.map(p => (
-                <Link key={p.id} to="/search" search={{ q: p.username }} className="flex items-center gap-4 p-4 rounded-xl border border-border bg-surface/30 hover:bg-surface/50 transition-colors">
-                  <div className="size-12 rounded-full overflow-hidden bg-surface flex-shrink-0">
-                    {p.avatar_url ? <img src={p.avatar_url} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center font-bold text-xl text-muted-foreground">{p.username.charAt(0).toUpperCase()}</div>}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <h3 className="font-bold truncate text-white">{p.display_name || p.username}</h3>
-                      {p.is_verified && <div className="size-4 bg-gold rounded-full" />}
+              {matchedProfiles.map((p) => {
+                const displayName = p?.display_name || p?.username || "Seller";
+                const usernameHandle = p?.username ? `@${p.username}` : "";
+                const initialChar = (p?.username || p?.display_name || "S").charAt(0).toUpperCase();
+                const targetQuery = p?.username || p?.display_name || "";
+
+                return (
+                  <Link
+                    key={p.id}
+                    to="/search"
+                    search={{ q: targetQuery } as any}
+                    className="flex items-center gap-4 p-4 rounded-xl border border-border bg-surface/30 hover:bg-surface/50 transition-colors"
+                  >
+                    <div className="size-12 rounded-full overflow-hidden bg-surface flex-shrink-0 flex items-center justify-center font-bold text-xl text-muted-foreground">
+                      {p?.avatar_url ? (
+                        <img src={p.avatar_url} alt={displayName} className="w-full h-full object-cover" />
+                      ) : (
+                        initialChar
+                      )}
                     </div>
-                    <p className="text-sm text-muted-foreground truncate">@{p.username}</p>
-                  </div>
-                  <ChevronRight className="size-5 text-muted-foreground" />
-                </Link>
-              ))}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="font-bold truncate text-white">{displayName}</h3>
+                        {p?.is_verified && <div className="size-4 bg-gold rounded-full" />}
+                      </div>
+                      {usernameHandle && <p className="text-sm text-muted-foreground truncate">{usernameHandle}</p>}
+                    </div>
+                    <ChevronRight className="size-5 text-muted-foreground" />
+                  </Link>
+                );
+              })}
             </div>
           </section>
         )}
@@ -174,7 +206,9 @@ function SearchPage() {
           <h2 className="text-lg font-bold font-display">Listings Results</h2>
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {[...Array(6)].map((_, i) => <div key={i} className="rounded-2xl border border-border bg-surface/40 h-64 animate-pulse" />)}
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="rounded-2xl border border-border bg-surface/40 h-64 animate-pulse" />
+              ))}
             </div>
           ) : listings.length === 0 ? (
             <div className="p-12 text-center rounded-2xl border border-border bg-surface/30 space-y-3">

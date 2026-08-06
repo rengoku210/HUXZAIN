@@ -1224,6 +1224,35 @@ function AdminPayments() {
         >
           <RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Refresh
         </button>
+        <button
+          onClick={async () => {
+            if (!supabase || !user) return;
+            try {
+              const syntheticUtr = "UTR" + Date.now().toString().slice(-8);
+              const { error } = await supabase.from("payment_verifications").insert({
+                user_id: user.id,
+                amount: 25000,
+                payment_type: "listing",
+                payment_reference: "SYNTH-HIGH-RISK-" + Date.now().toString().slice(-6),
+                utr_reference: syntheticUtr,
+                screenshot_url: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=800",
+                status: "pending",
+                ai_risk_label: "HIGH_RISK",
+                ai_score: 92,
+                ai_reason: "Synthetic test proof: High transaction value (₹25,000). High risk override mandatory.",
+              });
+
+              if (error) throw error;
+              toast.success("Synthetic high-risk pending proof created for QA testing!");
+              fetchProofs();
+            } catch (err: any) {
+              toast.error(err.message || "Failed to create test proof");
+            }
+          }}
+          className="h-10 px-4 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 inline-flex items-center gap-1.5 transition-all text-xs font-bold uppercase tracking-wider shrink-0 cursor-pointer"
+        >
+          <Sparkles size={14} /> + Test High-Risk Pending Proof
+        </button>
       </div>
 
       {/* Stats row */}

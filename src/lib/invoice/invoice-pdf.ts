@@ -561,10 +561,31 @@ export async function generateInvoicePDF(
   );
 
   // ─────────────────────────────────────────────────────────────────────────
-  // 10. OUTPUT + UPLOAD ARCHIVAL
+  // 10. OUTPUT + RELIABLE DOWNLOAD + UPLOAD ARCHIVAL
   // ─────────────────────────────────────────────────────────────────────────
+  const filename = `HXZ-INV-${invoice.invoice_number}.pdf`;
+
+  // 1. Synchronously trigger browser file download via jsPDF save
+  if (triggerDownload) {
+    try {
+      doc.save(filename);
+    } catch (saveErr) {
+      console.warn("[Invoice PDF] Direct doc.save failed, using Blob download:", saveErr);
+      const tempBlob = doc.output("blob");
+      const url = URL.createObjectURL(tempBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+  }
+
   const pdfBlob = doc.output("blob");
 
+  // 2. Perform background archival storage upload & audit logging
   if (shouldUpload && !invoice.invoice_pdf_url) {
     try {
       const supabase = getSupabase();
@@ -572,11 +593,11 @@ export async function generateInvoicePDF(
         console.log(
           `[Invoice PDF] Archiving ${invoice.invoice_number}.pdf to storage...`
         );
-        const filename = `${invoice.invoice_number}.pdf`;
+        const storageFilename = `${invoice.invoice_number}.pdf`;
 
         const { error: uploadErr } = await supabase.storage
           .from("invoices")
-          .upload(filename, pdfBlob, {
+          .upload(storageFilename, pdfBlob, {
             upsert: true,
             contentType: "application/pdf",
           });
@@ -584,7 +605,7 @@ export async function generateInvoicePDF(
         if (!uploadErr) {
           const { data: urlData } = supabase.storage
             .from("invoices")
-            .getPublicUrl(filename);
+            .getPublicUrl(storageFilename);
           const pdfUrl = urlData.publicUrl;
 
           // SHA-256 integrity hash
@@ -629,16 +650,6 @@ export async function generateInvoicePDF(
     } catch (e) {
       console.warn("[Invoice PDF] Archival error:", e);
     }
-  }
-  if (triggerDownload) {
-    const url = URL.createObjectURL(pdfBlob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `HUXZAIN-${invoice.invoice_number}.pdf`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 100);
   }
 
   return pdfBlob;
