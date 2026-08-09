@@ -141,6 +141,9 @@ function UnifiedPaymentPage() {
             if (ord.listings) {
               setListing(ord.listings);
             }
+            if (ord.buyer_protection_selected !== null && ord.buyer_protection_selected !== undefined) {
+              setBuyerProtectionSelected(ord.buyer_protection_selected);
+            }
             if (!resolvedListingId) {
               resolvedListingId = ord.listing_id;
             }
@@ -213,10 +216,16 @@ function UnifiedPaymentPage() {
     ? `${planMeta.label} Platform Tier Upgrade`
     : titleParam || existingOrder?.listing_title || listing?.title || "Marketplace Product Checkout";
  
+  const orderAmount = existingOrder
+    ? (existingOrder.amount_inr ?? existingOrder.amount_total ?? 0)
+    : 0;
+
   const rawPrice = isSubscription
     ? (dbPlan ? dbPlan.monthly_price_inr : planMeta.monthly)
-    : existingOrder?.amount_inr || existingOrder?.amount_total
-      ? (existingOrder.amount_inr ?? existingOrder.amount_total)
+    : existingOrder
+      ? (existingOrder.buyer_protection_selected
+          ? orderAmount - (existingOrder.buyer_protection_fee_inr || 0)
+          : orderAmount)
       : priceParam
         ? parseFloat(priceParam)
         : listing
@@ -236,7 +245,9 @@ function UnifiedPaymentPage() {
         })
       : null;
 
-  const paymentAmount = existingOrder?.amount_inr ? existingOrder.amount_inr : transactionSummary ? transactionSummary.buyerPaysInr : checkoutPrice;
+  const paymentAmount = isSubscription
+    ? checkoutPrice
+    : (transactionSummary ? transactionSummary.buyerPaysInr : checkoutPrice);
  
   const sellerName = isSubscription
     ? "HUXZAIN Platform"
