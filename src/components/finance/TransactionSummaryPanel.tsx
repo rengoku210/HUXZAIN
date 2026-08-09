@@ -227,8 +227,8 @@ export function TransactionSummaryPanel({
         </div>
 
         {/* Security badges checklist strip */}
-        <div className="rounded-xl border border-gold/15 bg-gradient-to-r from-[#0c0d10] via-gold/[0.01] to-[#0c0d10] p-4 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="rounded-xl border border-gold/15 bg-gradient-to-r from-[#0c0d10] via-gold/[0.01] to-[#0c0d10] p-4 flex flex-col gap-4">
+          <div className="flex items-start gap-3">
             <div className="size-9 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center text-gold shrink-0">
               <Lock className="size-4.5" />
             </div>
@@ -239,7 +239,7 @@ export function TransactionSummaryPanel({
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[9.5px] font-bold text-muted-foreground uppercase tracking-wider shrink-0 justify-center font-sans">
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[9.5px] font-bold text-muted-foreground uppercase tracking-wider font-sans pt-3.5 border-t border-white/5">
             <div className="flex items-center gap-1">
               <ShieldCheck className="size-4 text-emerald-400" />
               <span>SSL Secured (256-bit)</span>
