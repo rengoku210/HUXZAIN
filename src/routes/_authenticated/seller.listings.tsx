@@ -1027,6 +1027,8 @@ function ListingModal({
         }
         finalCategoryId = newCat.id;
         setSelectedSubId(newCat.id);
+        // Immediately add to categories state so local lookups and catSlug resolution work
+        categories.push(newCat);
       }
     }
 
@@ -1057,6 +1059,8 @@ function ListingModal({
           }
           finalCategoryId = newBoost.id;
           setSelectedBoostId(newBoost.id);
+          // Immediately add to categories state
+          categories.push(newBoost);
         }
       }
     }

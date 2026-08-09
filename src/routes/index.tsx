@@ -838,26 +838,97 @@ function PopularCategories({ counts, categories, primaryCats }: { counts: any; c
           const Icon = c.icon;
           const uiSlug = getUiSlugFromDbSlug(c.slug);
           const count = counts.categoryCounts[uiSlug];
+          const catId = (c as any).id || categories?.find((x: any) => x.slug === c.slug)?.id;
+          const subCats = categories && catId ? categories.filter((sub: any) => sub.parent_id === catId) : [];
+
           return (
-            <Link
+            <div
               key={c.slug}
-              to="/category/$slug"
-              params={{ slug: c.slug }}
-              className={`group rounded-2xl border bg-[#101114] p-5 text-center transition-all duration-300 ${c.border} ${c.glow} ${c.bgHover} hover:scale-[1.03]`}
+              className={`group rounded-2xl border bg-[#101114] p-5 text-center transition-all duration-300 ${c.border} ${c.glow} ${c.bgHover} hover:scale-[1.02] flex flex-col justify-between`}
             >
-              <div className={`size-12 mx-auto rounded-full border border-border bg-[#0B0C10] flex items-center justify-center mb-3 group-hover:scale-105 transition-all shadow-inner`}>
-                <Icon className={`size-5 transition-colors duration-300 ${c.color}`} />
-              </div>
-              <div className="text-xs font-bold text-foreground truncate">{(c as any).name || (c as any).title}</div>
-              <div className="text-[10px] text-gold mt-1 truncate leading-snug font-semibold">
-                {count !== undefined 
-                  ? `${count.toLocaleString()} ${count === 1 ? 'Listing' : 'Listings'}`
-                  : c.subtitle}
-              </div>
-            </Link>
+              <Link to="/category/$slug" params={{ slug: c.slug }} className="block">
+                <div className={`size-12 mx-auto rounded-full border border-border bg-[#0B0C10] flex items-center justify-center mb-3 group-hover:scale-105 transition-all shadow-inner`}>
+                  <Icon className={`size-5 transition-colors duration-300 ${c.color}`} />
+                </div>
+                <div className="text-xs font-bold text-foreground truncate">{(c as any).name || (c as any).title}</div>
+                <div className="text-[10px] text-gold mt-1 truncate leading-snug font-semibold">
+                  {count !== undefined 
+                    ? `${count.toLocaleString()} ${count === 1 ? 'Listing' : 'Listings'}`
+                    : c.subtitle}
+                </div>
+              </Link>
+
+              {/* Subcategories / Games Mini Badges */}
+              {subCats.length > 0 && (
+                <div className="flex flex-wrap justify-center gap-1 mt-3 pt-2.5 border-t border-white/5">
+                  {subCats.slice(0, 3).map((sub: any) => (
+                    <Link
+                      key={sub.id}
+                      to="/category/$slug"
+                      params={{ slug: getUiSlugFromDbSlug(sub.slug) }}
+                      className="text-[9px] font-medium px-2 py-0.5 rounded-full bg-white/5 hover:bg-gold/20 text-muted-foreground hover:text-gold transition-colors truncate max-w-[90px]"
+                    >
+                      {sub.name}
+                    </Link>
+                  ))}
+                  {subCats.length > 3 && (
+                    <span className="text-[9px] text-gold/70 font-bold py-0.5">
+                      +{subCats.length - 3}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
           );
         })}
       </div>
+
+      {/* Dynamic Subcategories & Games Directory Section */}
+      {(() => {
+        const allSubcategories = categories ? categories.filter((c: any) => c.parent_id !== null && c.parent_id !== undefined) : [];
+        if (allSubcategories.length === 0) return null;
+
+        return (
+          <div className="mt-10 pt-8 border-t border-white/5 text-left">
+            <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
+              <div className="flex items-center gap-2">
+                <Gamepad2 className="size-5 text-gold" />
+                <h3 className="font-display text-xl font-bold text-foreground">
+                  Trending Games &amp; Dynamic Subcategories
+                </h3>
+                <span className="text-xs text-muted-foreground border border-white/10 rounded-full px-2.5 py-0.5 font-sans font-semibold">
+                  {allSubcategories.length} Active
+                </span>
+              </div>
+              <Link to="/categories" className="text-xs font-bold text-gold hover:underline">
+                View All Categories &rarr;
+              </Link>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {allSubcategories.map((sub: any) => {
+                const parent = categories.find((p: any) => p.id === sub.parent_id);
+                const parentName = parent?.name || "Marketplace";
+                return (
+                  <Link
+                    key={sub.id}
+                    to="/category/$slug"
+                    params={{ slug: getUiSlugFromDbSlug(sub.slug) }}
+                    className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/10 bg-[#101114] hover:bg-surface-elevated hover:border-gold/40 transition-all text-xs cursor-pointer shadow-sm"
+                  >
+                    <span className="font-bold text-foreground group-hover:text-gold transition-colors">
+                      {sub.name}
+                    </span>
+                    <span className="text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wider bg-white/5 px-2 py-0.5 rounded-md group-hover:bg-gold/10 group-hover:text-gold transition-colors">
+                      {parentName}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
     </section>
   );
 }

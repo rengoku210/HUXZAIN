@@ -263,52 +263,33 @@ function CategoriesPage() {
           );
         })}
 
-        {/* Popular Tags */}
-        <div className="rounded-2xl border border-border bg-surface/40 p-7 mb-10">
-          <h2 className="font-display text-xl font-bold text-gold mb-5">
-            Popular Tags &amp; Subcategories
+        {/* Popular Tags & Subcategories */}
+        <div className="rounded-2xl border border-border bg-surface/40 p-7 mb-10 text-left">
+          <h2 className="font-display text-xl font-bold text-gold mb-5 flex items-center justify-between">
+            <span>Popular Games &amp; Dynamic Subcategories</span>
+            <span className="text-xs text-muted-foreground font-normal">
+              {categories.filter((c) => c.parent_id !== null && c.parent_id !== undefined).length} Active Subcategories
+            </span>
           </h2>
           <div className="flex flex-wrap gap-2">
-            {[
-              "WordPress Themes",
-              "Shopify Templates",
-              "Logo Design",
-              "Social Media Graphics",
-              "Figma UI Kits",
-              "React Components",
-              "Python Scripts",
-              "Chrome Extensions",
-              "Discord Bots",
-              "Video Editing",
-              "Voice Overs",
-              "Translation",
-              "Business Plans",
-              "Market Research",
-              "Email Marketing",
-              "Backlink Building",
-              "On-Page SEO",
-              "Technical SEO",
-              "Google Ads",
-              "Facebook Ads",
-              "Minecraft Accounts",
-              "Valorant Accounts",
-              "Robux",
-              "Steam Gift Cards",
-              "Warzone Coaching",
-              "Netflix Subscriptions",
-              "Spotify Premium",
-              "VPN Services",
-              "Cloud Hosting",
-              "VPS Servers",
-            ].map((tag) => (
-              <Link
-                key={tag}
-                to="/"
-                className="text-xs px-3 py-1.5 rounded-lg border border-border bg-surface/60 text-muted-foreground hover:border-gold/40 hover:text-gold transition-colors"
-              >
-                {tag}
-              </Link>
-            ))}
+            {categories.filter((c) => c.parent_id !== null && c.parent_id !== undefined).map((sub) => {
+              const parent = categories.find((p) => p.id === sub.parent_id);
+              return (
+                <Link
+                  key={sub.id}
+                  to="/category/$slug"
+                  params={{ slug: getUiSlugFromDbSlug(sub.slug) }}
+                  className="group inline-flex items-center gap-2 text-xs px-3.5 py-2 rounded-xl border border-border bg-surface/60 text-foreground hover:border-gold/40 hover:text-gold transition-colors"
+                >
+                  <span className="font-semibold">{sub.name}</span>
+                  {parent && (
+                    <span className="text-[9px] font-bold text-muted-foreground/60 uppercase bg-white/5 px-1.5 py-0.5 rounded group-hover:text-gold">
+                      {parent.name}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </div>
         </div>
 
