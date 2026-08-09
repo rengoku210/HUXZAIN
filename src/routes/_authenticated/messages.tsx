@@ -1252,7 +1252,7 @@ function MessagesPage() {
 
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col bg-background">
+    <div className="h-[100dvh] overflow-hidden flex flex-col bg-background">
       <Header />
       <main className="flex-1 min-h-0 w-full px-2 sm:px-4 lg:px-6 py-3 flex flex-col animate-fade-in">
         {/* Page title */}

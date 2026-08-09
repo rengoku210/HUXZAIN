@@ -75,6 +75,18 @@ function SearchPage() {
           }
         }
 
+        let strictSellerId: string | null = null;
+        if (seller) {
+          const { data: sProfile } = await supabase
+            .from("profiles")
+            .select("id")
+            .eq("username", seller)
+            .maybeSingle();
+          if (sProfile) {
+            strictSellerId = sProfile.id;
+          }
+        }
+
         let filterCatId: string | null = null;
         if (selectedCatSlug && selectedCatSlug !== "all") {
           const dbSlug = getDbSlugFromUiSlug(selectedCatSlug);
@@ -92,12 +104,16 @@ function SearchPage() {
           query = query.eq("category_id", filterCatId);
         }
 
+        if (strictSellerId) {
+          query = query.eq("seller_id", strictSellerId);
+        }
+
         if (safeQ) {
           let orFilter = `title.ilike.%${safeQ}%,description.ilike.%${safeQ}%`;
           if (matchedCatIds.length > 0 && !filterCatId) {
             orFilter += `,category_id.in.(${matchedCatIds.join(",")})`;
           }
-          if (sellerIds.length > 0) {
+          if (sellerIds.length > 0 && !seller) {
             orFilter += `,seller_id.in.(${sellerIds.join(",")})`;
           }
           query = query.or(orFilter);
@@ -137,7 +153,7 @@ function SearchPage() {
             <SearchIcon className="size-6 text-gold" />
             Marketplace Search
           </h1>
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col sm:flex-row gap-3 mobile-form-compact">
             <div className="relative flex-1">
               <input
                 type="text"
@@ -213,9 +229,9 @@ function SearchPage() {
         )}
 
         <div className="space-y-4">
-          <h2 className="text-lg font-bold font-display">Listings Results</h2>
+          <h2 className="section-heading text-lg font-bold font-display">Listings Results {listings.length > 0 && <span className="text-muted-foreground text-sm font-normal">({listings.length})</span>}</h2>
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="listing-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {[...Array(6)].map((_, i) => (
                 <div key={i} className="rounded-2xl border border-border bg-surface/40 h-64 animate-pulse" />
               ))}
@@ -226,7 +242,7 @@ function SearchPage() {
               <div className="font-bold text-base">No listings found</div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="listing-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {listings.map((l) => (
                 <ListingCard key={l.id} l={l} />
               ))}

@@ -611,8 +611,9 @@ export function Header({ transparent }: { transparent?: boolean }) {
           <div className="hidden md:flex flex-1 max-w-2xl items-stretch rounded-xl border border-border bg-surface/80 overflow-visible focus-within:border-gold/60 transition-colors relative">
             <button
               onClick={() => setCatOpen((v) => !v)}
-              className="flex items-center gap-1.5 px-4 text-sm text-muted-foreground hover:text-foreground border-r border-border whitespace-nowrap cursor-pointer"
+              className="flex items-center gap-1.5 px-4 text-xs md:text-sm text-muted-foreground hover:text-foreground border-r border-border whitespace-nowrap cursor-pointer font-semibold"
             >
+              <LayoutGrid className="size-4 text-gold mr-1" />
               All Categories <ChevronDown className="size-3.5" />
             </button>
             <input
@@ -623,7 +624,7 @@ export function Header({ transparent }: { transparent?: boolean }) {
                   navigate({ to: "/search", search: { q: headerSearch } });
                 }
               }}
-              placeholder="Search for digital products, services..."
+              placeholder="Search for digital products, services, accounts..."
               className="flex-1 bg-transparent outline-none text-sm px-4 placeholder:text-muted-foreground h-11"
             />
             <button 
@@ -718,7 +719,7 @@ export function Header({ transparent }: { transparent?: boolean }) {
               </button>
 
               {cartOpen && (
-                <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-border bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
+                <div className="absolute right-0 top-full mt-2 w-72 mobile-popover-safe rounded-2xl border border-border bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
                   <div className="px-4 py-3 border-b border-border/60 flex items-center justify-between">
                     <span className="font-semibold text-sm">Cart ({cartItems.length})</span>
                     <button onClick={() => setCartOpen(false)}>
@@ -803,7 +804,7 @@ export function Header({ transparent }: { transparent?: boolean }) {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-full mt-2 w-80 rounded-2xl border border-border bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
+                <div className="absolute right-0 top-full mt-2 w-80 mobile-popover-safe rounded-2xl border border-border bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden z-50">
                   <div className="px-4 py-3 border-b border-border/60 flex items-center justify-between bg-surface/30">
                     <span className="font-semibold text-sm">Notifications</span>
                     <div className="flex items-center gap-3">
@@ -1046,6 +1047,15 @@ export function Header({ transparent }: { transparent?: boolean }) {
               </>
             )}
 
+            {/* Mobile Search Icon */}
+            <button
+              className="md:hidden inline-flex items-center justify-center size-10 rounded-full hover:bg-surface text-muted-foreground hover:text-foreground transition-colors"
+              onClick={() => navigate({ to: "/search" })}
+              aria-label="Search"
+            >
+              <Search className="size-4" />
+            </button>
+
             <button
               className="md:hidden inline-flex items-center justify-center size-10 rounded-full hover:bg-surface"
               onClick={() => setMobileOpen((v) => !v)}
@@ -1258,7 +1268,7 @@ export function Header({ transparent }: { transparent?: boolean }) {
 
         {/* â”€â”€ Mobile drawer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         {mobileOpen && (
-          <div className="md:hidden border-t border-border bg-background/95 backdrop-blur-xl">
+          <div className="md:hidden border-t border-border bg-background/95 backdrop-blur-xl safe-area-bottom">
             <div className="container-page py-4 space-y-1">
               {/* Mobile Search Bar */}
               <div className="pb-3 border-b border-border/60 mb-2">

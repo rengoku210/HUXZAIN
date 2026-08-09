@@ -267,7 +267,7 @@ export function Footer() {
       </div>
 
       {/* ─── COMMON FOOTER BOTTOM BAR (Socials, Logos & Copyright) ─── */}
-      <div className="border-t border-white/[0.03] mt-8 pt-6">
+      <div className="border-t border-white/[0.03] mt-8 pt-6 safe-area-bottom">
         <div className="container-page px-4 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex flex-col items-center md:items-start gap-1">
             <div className="flex items-center gap-2">

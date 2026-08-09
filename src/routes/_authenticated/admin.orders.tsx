@@ -99,7 +99,7 @@ function AdminOrdersCenter() {
           },
         });
 
-        if (res && res.orders && res.orders.length > 0) {
+        if (res && res.orders) {
           setOrders(res.orders);
           setTotalPages(res.total_pages || 1);
           setTotalOrders(res.total || 0);
@@ -118,21 +118,37 @@ function AdminOrdersCenter() {
           }
           const { data: rawOrders } = await q;
           if (rawOrders && rawOrders.length > 0) {
-            const formatted: any[] = rawOrders.map((o: any) => ({
-              id: o.id,
-              buyer_id: o.buyer_id,
-              seller_id: o.seller_id,
-              listing_id: o.listing_id,
-              amount_inr: o.amount_inr || o.amount_total || 0,
-              amount_total: o.amount_inr || o.amount_total || 0,
-              commission_inr: o.commission_inr || 0,
-              status: o.status,
-              payment_method: o.payment_method || "escrow",
-              created_at: o.created_at,
-              buyer_name: o.buyer_id ? `Buyer ${o.buyer_id.slice(0, 6)}` : "Verified Buyer",
-              seller_name: o.seller_id ? `Seller ${o.seller_id.slice(0, 6)}` : "Verified Seller",
-              listing_title: o.listing_title || o.listings?.title || "Marketplace Item",
-            }));
+            const buyerIds = Array.from(new Set(rawOrders.map((o) => o.buyer_id).filter(Boolean)));
+            const sellerIds = Array.from(new Set(rawOrders.map((o) => o.seller_id).filter(Boolean)));
+            const allUserIds = Array.from(new Set([...buyerIds, ...sellerIds]));
+
+            let profiles: any[] = [];
+            try {
+              const { data: pData } = await sb
+                .from("profiles")
+                .select("id, display_name, username, email")
+                .in("id", allUserIds);
+              if (pData) profiles = pData;
+            } catch (err) {
+              console.warn("Fallback query profiles fetch failed:", err);
+            }
+
+            const profilesMap = new Map(profiles.map((p) => [p.id, p]));
+
+            const formatted: any[] = rawOrders.map((o: any) => {
+              const buyerProf = profilesMap.get(o.buyer_id);
+              const sellerProf = profilesMap.get(o.seller_id);
+              return {
+                ...o,
+                amount_inr: o.amount_inr || o.amount_total || 0,
+                amount_total: o.amount_inr || o.amount_total || 0,
+                commission_inr: o.commission_inr || 0,
+                payment_method: o.payment_method || "escrow",
+                buyer: buyerProf ? { display_name: buyerProf.display_name || buyerProf.username || "Buyer", email: buyerProf.email || "" } : { display_name: "Buyer", email: "" },
+                seller: sellerProf ? { display_name: sellerProf.display_name || sellerProf.username || "Seller", email: sellerProf.email || "" } : { display_name: "Seller", email: "" },
+                listing: { title: o.listing_title || o.listings?.title || "Marketplace Listing" },
+              };
+            });
             setOrders(formatted);
             setTotalOrders(formatted.length);
             setTotalPages(Math.ceil(formatted.length / 15) || 1);

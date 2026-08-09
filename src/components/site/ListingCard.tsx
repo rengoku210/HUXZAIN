@@ -75,7 +75,7 @@ export function ListingCard({ l }: { l: ListingLike }) {
     <Link
       to="/product/$id"
       params={{ id: l.id }}
-      className={`group relative rounded-2xl border bg-surface/60 overflow-hidden hover:-translate-y-0.5 transition-all ${
+      className={`listing-card group relative rounded-2xl border bg-surface/60 overflow-hidden hover:-translate-y-0.5 transition-all ${
         l.stock === 0 ? "opacity-60 grayscale-[25%]" : ""
       } ${
         l.has_glow 
@@ -83,7 +83,7 @@ export function ListingCard({ l }: { l: ListingLike }) {
           : "border-border hover:border-gold/40"
       }`}
     >
-      <div className={`aspect-[5/3] relative bg-gradient-to-br ${gradient}`}>
+      <div className={`listing-card-image aspect-[5/3] relative bg-gradient-to-br ${gradient}`}>
         {image ? (
           <img src={image} alt={l.title} className="absolute inset-0 size-full object-cover" />
         ) : (
@@ -95,26 +95,26 @@ export function ListingCard({ l }: { l: ListingLike }) {
         )}
         <button
           onClick={handleToggleWishlist}
-          className={`absolute top-3 right-3 size-8 rounded-full border border-border flex items-center justify-center transition-all ${isWishlisted ? 'bg-gold text-primary-foreground border-gold' : 'bg-background/70 backdrop-blur text-muted-foreground hover:text-gold'}`}
+          className={`listing-card-wishlist absolute top-3 right-3 size-9 rounded-full border border-border flex items-center justify-center transition-all ${isWishlisted ? 'bg-gold text-primary-foreground border-gold' : 'bg-background/70 backdrop-blur text-muted-foreground hover:text-gold'}`}
           aria-label="Save"
         >
           <Heart className={`size-4 ${isWishlisted ? 'fill-current' : ''}`} />
         </button>
         {l.is_urgent && (
-          <span className="absolute top-3 left-3 inline-flex items-center rounded-md bg-rose-600 text-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md animate-bounce z-10">
+          <span className="listing-card-stock-badge absolute top-3 left-3 inline-flex items-center rounded-md bg-rose-600 text-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md animate-bounce z-10">
             Urgent
           </span>
         )}
         {l.stock === 0 ? (
-          <span className="absolute top-3 left-3 inline-flex items-center rounded-md bg-zinc-700 border border-zinc-500/20 text-zinc-300 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md z-10">
+          <span className="listing-card-stock-badge absolute top-3 left-3 inline-flex items-center rounded-md bg-zinc-700 border border-zinc-500/20 text-zinc-300 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md z-10">
             Out of Stock
           </span>
         ) : l.stock === 1 ? (
-          <span className="absolute top-3 left-3 inline-flex items-center rounded-md bg-amber-600/90 border border-amber-500/20 text-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md z-10 animate-pulse">
+          <span className="listing-card-stock-badge absolute top-3 left-3 inline-flex items-center rounded-md bg-amber-600/90 border border-amber-500/20 text-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md z-10 animate-pulse">
             Only 1 Left
           </span>
         ) : l.stock !== null && l.stock !== undefined && l.stock > 0 && l.stock <= 10 ? (
-          <span className="absolute top-3 left-3 inline-flex items-center rounded-md bg-amber-600/80 border border-amber-500/10 text-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md z-10">
+          <span className="listing-card-stock-badge absolute top-3 left-3 inline-flex items-center rounded-md bg-amber-600/80 border border-amber-500/10 text-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md z-10">
             Only {l.stock} Left
           </span>
         ) : null}
@@ -124,30 +124,30 @@ export function ListingCard({ l }: { l: ListingLike }) {
           </span>
         )}
       </div>
-      <div className="p-4">
-        <h3 className="font-medium leading-snug line-clamp-2 min-h-[2.6em] group-hover:text-gold transition-colors">
+      <div className="listing-card-body p-4">
+        <h3 className="listing-card-title font-medium leading-snug line-clamp-2 min-h-[2.6em] group-hover:text-gold transition-colors">
           {l.title}
         </h3>
         {l.attributes && Object.keys(l.attributes).length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="listing-card-attrs mt-2 flex flex-wrap gap-1.5">
             {l.attributes.rank && <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20">{l.attributes.rank}</span>}
             {l.attributes.region && <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">{l.attributes.region}</span>}
             {l.attributes.level && <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Lvl {l.attributes.level}</span>}
             {l.attributes.platform && <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-surface text-muted-foreground border border-border">{l.attributes.platform}</span>}
           </div>
         )}
-        <div className="mt-2 text-xs text-muted-foreground flex items-center flex-wrap">
+        <div className="listing-card-seller mt-2 text-xs text-muted-foreground flex items-center flex-wrap">
           by {seller} {tierBadge}
         </div>
-        <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-gold">
+        <div className="listing-card-badge mt-1.5 inline-flex items-center gap-1 text-[11px] text-gold">
           <BadgeCheck className="size-3" /> {subscriptionTier ? `${subscriptionTier.toUpperCase()} Seller` : isVerified ? "Verified Seller" : "Verified Seller"}
         </div>
-        <div className="mt-3 flex items-center gap-1 text-xs">
+        <div className="listing-card-rating mt-3 flex items-center gap-1 text-xs">
           <Star className="size-3.5 fill-gold text-gold" />
           <span className="font-medium text-foreground">{rating ? rating.toFixed(1) : "New"}</span>
           <span className="text-muted-foreground">({reviews})</span>
         </div>
-        <div className="mt-2 font-display text-xl font-bold text-foreground">
+        <div className="listing-card-price mt-2 font-display text-xl font-bold text-foreground">
           {formatPrice(price)}
         </div>
       </div>

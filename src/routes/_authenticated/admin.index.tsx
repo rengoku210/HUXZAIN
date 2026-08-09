@@ -470,7 +470,7 @@ function Page() {
                 <c.icon size={15} />
               </div>
             </div>
-            <div className={`font-display text-2xl font-bold mt-3 ${
+            <div className={`stat-card-value font-display text-2xl font-bold mt-3 ${
               c.primary ? "text-gold" : c.alert ? "text-red-400" : "text-foreground"
             }`}>
               {c.value}

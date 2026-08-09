@@ -333,7 +333,7 @@ function Overview() {
                 {hoveredIdx !== null ? `${chartLabels[hoveredIdx]} Revenue` : "7-Day Sales Revenue"}
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-display text-2xl lg:text-3xl font-extrabold text-white tracking-tight transition-all duration-150">
+                <span className="stat-card-value font-display text-2xl lg:text-3xl font-extrabold text-white tracking-tight transition-all duration-150">
                   {formatINR(hoveredIdx !== null ? activeData[hoveredIdx] : activeData.reduce((a, b) => a + b, 0))}
                 </span>
                 {hoveredIdx !== null && hoveredIdx > 0 && (

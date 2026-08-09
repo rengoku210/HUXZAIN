@@ -377,4 +377,355 @@ table {
   }
 }
 
+/* Flowing border animations for trust strip panel (HX-001) */
+@keyframes border-glow-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.trust-panel-flow {
+  border: 1px solid transparent;
+  background-image: linear-gradient(#0c0d10, #0c0d10), linear-gradient(90deg, rgba(255, 215, 0, 0.4), rgba(232, 197, 58, 0.4), rgba(184, 134, 11, 0.4), rgba(255, 215, 0, 0.4));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 200% auto;
+  animation: border-glow-flow 5s linear infinite;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55), 0 0 20px rgba(212, 175, 55, 0.05);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GLOBAL MOBILE RESPONSIVE REDESIGN
+   Marketplace-grade mobile UX: compact cards, 2-col grids,
+   proper spacing rhythm, typography hierarchy, overflow safety.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1. Container padding reduction ─────────────────────────── */
+@media (max-width: 639px) {
+  .container-page {
+    padding-inline: 1rem !important;
+  }
+}
+
+/* ── 2. Listing grid → 2 columns on mobile ──────────────────── */
+@media (max-width: 639px) {
+  .listing-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.625rem !important;
+  }
+}
+@media (min-width: 640px) and (max-width: 767px) {
+  .listing-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.875rem !important;
+  }
+}
+
+/* ── 3. Card compactness on mobile ──────────────────────────── */
+@media (max-width: 639px) {
+  /* Reduce card image height for compact 2-col layout */
+  .listing-card-image {
+    aspect-ratio: 4 / 3 !important;
+  }
+
+  /* Tighter card body padding */
+  .listing-card-body {
+    padding: 0.5rem 0.625rem !important;
+  }
+
+  /* Compact title */
+  .listing-card-title {
+    font-size: 0.8125rem !important;
+    line-height: 1.3 !important;
+    min-height: unset !important;
+    -webkit-line-clamp: 2;
+  }
+
+  /* Compact price */
+  .listing-card-price {
+    font-size: 1rem !important;
+    margin-top: 0.375rem !important;
+  }
+
+  /* Compact seller info & badges */
+  .listing-card-seller {
+    font-size: 0.6875rem !important;
+    margin-top: 0.25rem !important;
+  }
+
+  .listing-card-badge {
+    font-size: 0.625rem !important;
+    margin-top: 0.125rem !important;
+  }
+
+  .listing-card-rating {
+    margin-top: 0.25rem !important;
+  }
+
+  /* Smaller attribute tags in compact mode */
+  .listing-card-attrs {
+    margin-top: 0.25rem !important;
+    gap: 0.25rem !important;
+  }
+
+  /* Reduce card border radius for tighter 2-col grid */
+  .listing-card {
+    border-radius: 0.75rem !important;
+  }
+
+  /* Wishlist button: smaller on compact cards */
+  .listing-card-wishlist {
+    width: 1.75rem !important;
+    height: 1.75rem !important;
+    top: 0.375rem !important;
+    right: 0.375rem !important;
+  }
+  .listing-card-wishlist svg {
+    width: 0.875rem !important;
+    height: 0.875rem !important;
+  }
+
+  /* Stock badges: smaller on compact cards */
+  .listing-card-stock-badge {
+    font-size: 7px !important;
+    padding: 0.125rem 0.375rem !important;
+    top: 0.375rem !important;
+    left: 0.375rem !important;
+  }
+}
+
+/* ── 4. Section spacing rhythm ──────────────────────────────── */
+@media (max-width: 639px) {
+  .section-gap {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+}
+
+/* ── 5. Typography hierarchy on mobile ──────────────────────── */
+@media (max-width: 639px) {
+  .section-heading {
+    font-size: 1.25rem !important;
+    line-height: 1.3 !important;
+  }
+  .section-subheading {
+    font-size: 0.8125rem !important;
+    line-height: 1.4 !important;
+  }
+}
+
+/* ── 6. Form & input compactness ────────────────────────────── */
+@media (max-width: 639px) {
+  .mobile-form-compact label {
+    font-size: 0.8125rem;
+  }
+  .mobile-form-compact input,
+  .mobile-form-compact select,
+  .mobile-form-compact textarea {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+/* ── 7. Header popover overflow protection ──────────────────── */
+@media (max-width: 639px) {
+  .mobile-popover-safe {
+    max-width: calc(100vw - 1.5rem) !important;
+    right: 0.5rem !important;
+    left: auto !important;
+  }
+}
+
+/* ── 8. Dashboard stat card overflow ────────────────────────── */
+@media (max-width: 374px) {
+  .stat-card-value {
+    font-size: 1.125rem !important;
+    word-break: break-all;
+  }
+}
+@media (max-width: 639px) {
+  .stat-card-value {
+    font-size: 1.25rem !important;
+  }
+}
+
+/* ── 9. Mobile viewport height fix for chat ─────────────────── */
+@supports (height: 100dvh) {
+  .mobile-dvh {
+    height: 100dvh;
+  }
+}
+
+/* ── 10. Action bar wrapping on mobile ──────────────────────── */
+@media (max-width: 639px) {
+  .mobile-action-bar {
+    flex-wrap: wrap !important;
+    gap: 0.375rem !important;
+  }
+  .mobile-action-bar > button,
+  .mobile-action-bar > a {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.75rem !important;
+    padding: 0.375rem 0.625rem !important;
+  }
+}
+
+/* ── 11. Mobile modal compactness ───────────────────────────── */
+@media (max-width: 639px) {
+  .modal {
+    max-height: 95vh;
+    max-height: 95dvh;
+  }
+}
+
+/* ── 12. Safe area bottom padding ───────────────────────────── */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── 13. Seller card compactness ────────────────────────────── */
+@media (max-width: 639px) {
+  .seller-card {
+    min-height: unset !important;
+    height: auto !important;
+    padding: 0.75rem !important;
+    padding-top: 1.5rem !important;
+    border-radius: 0.75rem !important;
+  }
+  .seller-card .size-24 {
+    width: 3.5rem !important;
+    height: 3.5rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+  .seller-card .size-20 {
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+  }
+  .seller-card .size-4 {
+    width: 0.75rem !important;
+    height: 0.75rem !important;
+    bottom: 0.125rem !important;
+    right: 0.125rem !important;
+  }
+  .seller-card .size-4 span {
+    width: 0.375rem !important;
+    height: 0.375rem !important;
+  }
+  .seller-card .text-xs {
+    font-size: 0.75rem !important;
+  }
+  .seller-card .text-\[10px\] {
+    font-size: 0.6875rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+  .seller-card .text-\[9px\] {
+    font-size: 0.625rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+  .seller-card .text-\[10.5px\] {
+    font-size: 0.8125rem !important;
+  }
+  .seller-card .inline-flex {
+    padding: 0.25rem 0.5rem !important;
+    font-size: 0.625rem !important;
+    border-radius: 0.5rem !important;
+  }
+  .seller-card .absolute.top-0.left-0 {
+    padding: 0.125rem 0.375rem !important;
+    font-size: 0.4375rem !important; /* 7px */
+    border-bottom-right-radius: 0.5rem !important;
+  }
+  .seller-card .mb-5 {
+    margin-bottom: 0.5rem !important;
+  }
+  .seller-card .mb-4 {
+    margin-bottom: 0.375rem !important;
+  }
+  .seller-card .mb-1 {
+    margin-bottom: 0.125rem !important;
+  }
+  .seller-card .my-2 {
+    margin-top: 0.375rem !important;
+    margin-bottom: 0.375rem !important;
+  }
+}
+
+/* ── 14. Promo card compactness ─────────────────────────────── */
+@media (max-width: 639px) {
+  .promo-card {
+    min-height: 220px !important;
+    padding: 1rem !important;
+    border-radius: 1rem !important;
+  }
+  .promo-card h3 {
+    font-size: 1.25rem !important;
+  }
+  .promo-card .max-w-\[280px\] {
+    max-width: 100% !important;
+  }
+  .promo-card .mt-8 {
+    margin-top: 0.75rem !important;
+  }
+  .promo-card a {
+    height: 2.25rem !important;
+    font-size: 0.6875rem !important;
+    padding-inline: 0.875rem !important;
+    border-radius: 0.625rem !important;
+  }
+  .promo-card .inline-block.size-7 {
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+  }
+  .promo-card .text-\[11px\] {
+    font-size: 0.625rem !important;
+  }
+}
+
+/* ── 15. Step steps grid and card compactness ───────────────── */
+@media (max-width: 639px) {
+  .step-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.625rem !important;
+    margin-top: 1.5rem !important;
+  }
+  .step-card {
+    min-height: unset !important;
+    height: auto !important;
+    padding: 0.75rem !important;
+    border-radius: 0.75rem !important;
+  }
+  .step-card .size-16 {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+  .step-card .size-16 svg {
+    width: 1rem !important;
+    height: 1rem !important;
+  }
+  .step-card .size-16 span {
+    width: 1.125rem !important;
+    height: 1.125rem !important;
+    font-size: 0.625rem !important;
+  }
+  .step-card .text-sm {
+    font-size: 0.75rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+  .step-card p {
+    font-size: 0.625rem !important;
+    line-height: 1.3 !important;
+    max-width: none !important;
+  }
+}
+
+
+
 

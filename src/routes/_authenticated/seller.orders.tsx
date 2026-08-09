@@ -58,7 +58,7 @@ function InvoiceModal({ order, onClose }: { order: SellerOrder; onClose: () => v
         {/* Controls - Hidden in print */}
         <div className="sticky top-0 z-10 flex justify-between items-center p-4 border-b border-border bg-background/80 backdrop-blur-md print:hidden">
           <h3 className="font-display font-bold">Tax Invoice</h3>
-          <div className="flex gap-2">
+          <div className="mobile-action-bar flex gap-2">
             <button
               onClick={() => window.print()}
               className="h-8 px-3 rounded-lg bg-gold text-black font-bold text-xs inline-flex items-center gap-1.5 hover:brightness-110"
@@ -267,7 +267,7 @@ function Page() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
+      <div className="mobile-action-bar flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="font-display text-2xl font-bold">Orders</h1>
           <p className="text-sm text-muted-foreground mt-1">

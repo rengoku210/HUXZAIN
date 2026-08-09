@@ -32,6 +32,10 @@ import {
   LayoutGrid,
   Flame,
   ChevronDown,
+  Server,
+  ChevronRight,
+  Gift,
+  X,
 } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -138,10 +142,7 @@ function Home() {
   }, []);
 
   const primaryCats = categories.length > 0
-    ? categories.filter(c => 
-        c.slug !== 'gaming-entertainment' && 
-        (c.parent_id === null || c.parent_id === categories.find(x => x.slug === 'gaming-entertainment')?.id)
-      )
+    ? categories.filter(c => c.parent_id === null)
     : [];
 
   return (
@@ -179,33 +180,72 @@ function Hero({ counts, onSearch, primaryCats }: { counts: any; onSearch: (q: st
     });
   };
 
-  const benefits = [
+  const trustFeatures = [
     {
       icon: ShieldCheck,
-      title: "SECURE PAYMENTS",
-      desc: "Full protection for your money",
+      title: "Secure Escrow",
+      desc: "Funds held safely until successful delivery.",
     },
     {
-      icon: Truck,
-      title: "FAST DELIVERY",
-      desc: "Get your digital items instantly",
+      icon: BadgeCheck,
+      title: "Verified Sellers",
+      desc: "Every seller is verified for your confidence.",
+    },
+    {
+      icon: Shield,
+      title: "Buyer Protection",
+      desc: "Your purchase is protected with our policy.",
     },
     {
       icon: Headphones,
-      title: "24/7 SUPPORT",
-      desc: "We are always here to help you",
+      title: "24/7 Support",
+      desc: "We're here anytime you need us.",
     },
     {
-      icon: Users,
-      title: "TRUSTED COMMUNITY",
-      desc: "Join thousands of active users",
+      icon: Scale,
+      title: "Fair Dispute",
+      desc: "Transparent resolution for both buyers and sellers.",
+    },
+    {
+      icon: Package,
+      title: "Secure Delivery",
+      desc: "Timely and reliable delivery, always.",
+    },
+    {
+      icon: FileCheck,
+      title: "Delivery Records",
+      desc: "Complete delivery tracking and history.",
+    },
+  ];
+
+  // Mobile-specific trust cards matching the design mockup
+  const mobileTrustCards = [
+    {
+      icon: Shield,
+      title: "Protected Transactions",
+      desc: "Funds stay protected until delivery conditions are met.",
+    },
+    {
+      icon: BadgeCheck,
+      title: "Verified Sellers",
+      desc: "Identity-verified sellers for greater buyer confidence.",
+    },
+    {
+      icon: Scale,
+      title: "Fair Dispute Resolution",
+      desc: "Evidence-based moderation for fair and transparent outcomes.",
+    },
+    {
+      icon: Package,
+      title: "Secure Delivery Records",
+      desc: "Every delivery is monitored and recorded for your complete security.",
     },
   ];
 
   return (
     <>
       <section
-        className="relative overflow-hidden w-full flex flex-col justify-center min-h-[520px] sm:min-h-[620px] md:min-h-[780px] bg-black bg-no-repeat bg-cover bg-[position:right_-180px_center] md:bg-[position:center_right]"
+        className="relative overflow-hidden w-full flex flex-col justify-center min-h-[380px] sm:min-h-[620px] md:min-h-[780px] bg-black bg-no-repeat bg-cover bg-[position:right_-180px_center] md:bg-[position:center_right]"
         style={{
           backgroundImage: `url('${heroArtwork}')`,
         }}
@@ -243,7 +283,7 @@ function Hero({ counts, onSearch, primaryCats }: { counts: any; onSearch: (q: st
         />
 
         {/* Hero Content Container */}
-        <div className="container-page relative z-10 pt-28 lg:pt-36 pb-12 flex flex-col justify-center">
+        <div className="container-page relative z-10 pt-20 sm:pt-28 lg:pt-36 pb-8 sm:pb-12 flex flex-col justify-center">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center w-full">
             
             {/* Left Side: Floating Text Content */}
@@ -278,92 +318,9 @@ function Hero({ counts, onSearch, primaryCats }: { counts: any; onSearch: (q: st
               </div>
 
               {/* Description */}
-              <p className="text-[#8e93a3] text-[14.5px] md:text-[16px] leading-relaxed max-w-[520px] font-medium mt-3">
-                A secure and trusted marketplace for digital products, services and gaming essentials.
+              <p className="text-[#8e93a3] text-[13px] md:text-[16px] leading-relaxed max-w-[520px] font-medium mt-3">
+                Your one-stop destination for digital products, services and opportunities, designed to deliver a secure, seamless and premium marketplace experience.
               </p>
-
-              {/* Trust badges row */}
-              <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2 text-[10.5px] font-bold text-[#8e93a3] uppercase tracking-[0.08em] mt-2 max-w-[500px]">
-                <div className="flex items-center gap-1.5">
-                  <span className="inline-flex items-center justify-center size-4 rounded-full border border-gold/45 bg-gold/5 text-gold shrink-0">
-                    <Check className="size-2.5" />
-                  </span>
-                  <span>Secure Escrow</span>
-                </div>
-                <span className="text-[#2b2f3a] hidden sm:inline">•</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="inline-flex items-center justify-center size-4 rounded-full border border-gold/45 bg-gold/5 text-gold shrink-0">
-                    <Check className="size-2.5" />
-                  </span>
-                  <span>Verified Sellers</span>
-                </div>
-                <span className="text-[#2b2f3a] hidden sm:inline">•</span>
-                <div className="flex items-center gap-1.5">
-                  <Headphones className="size-4 text-gold shrink-0" />
-                  <span>24/7 Support</span>
-                </div>
-                <span className="text-[#2b2f3a] hidden sm:inline">•</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="inline-flex items-center justify-center size-4 rounded-full border border-gold/45 bg-gold/5 text-gold shrink-0">
-                    <Check className="size-2.5" />
-                  </span>
-                  <span>Buyer Protection</span>
-                </div>
-              </div>
-
-              {/* Search bar pill */}
-              <form
-                onSubmit={handleSearchSubmit}
-                className="flex flex-col sm:flex-row items-stretch sm:items-center overflow-hidden w-full max-w-[580px] p-2 sm:p-1.5 bg-[#0d0e11]/95 border border-white/5 rounded-2xl shadow-[0_12px_48px_rgba(0,0,0,0.65)] backdrop-blur-md mt-6 sm:mt-8 gap-2 sm:gap-0"
-              >
-                <div className="flex-1 flex items-center min-w-0 pl-3 pr-3 sm:pr-1 sm:pl-3 sm:px-4">
-                  <Search className="size-4 text-[#4a5060] mr-2 shrink-0 sm:hidden" />
-                  <input
-                    id="hero-search-input"
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="What are you looking for?"
-                    className="w-full bg-transparent border-none outline-none text-xs md:text-sm text-white placeholder:text-[#4a5060] font-semibold"
-                    style={{ height: "40px" }}
-                  />
-                </div>
-
-                <div className="w-full h-px bg-white/10 sm:hidden" />
-                <div className="w-px h-6 bg-white/10 mx-1 shrink-0 hidden sm:block" />
-
-                <div className="relative flex items-center shrink-0">
-                  <select
-                    id="hero-search-category"
-                    value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="bg-transparent border-none outline-none text-[11px] md:text-[12px] text-[#8a8f9d] cursor-pointer appearance-none font-semibold pr-7 pl-3 h-full"
-                  >
-                    <option value="all" className="bg-[#0d0e10] text-white">All Categories</option>
-                    {(() => {
-                      const displayCats = primaryCats && primaryCats.length > 0
-                        ? primaryCats.map(c => ({ slug: c.slug, title: c.name }))
-                        : primaryCategories;
-                      return displayCats.map((c) => (
-                        <option key={c.slug} value={c.slug} className="bg-[#0d0e10] text-white">
-                          {c.title}
-                        </option>
-                      ));
-                    })()}
-                  </select>
-                  <ChevronDown className="absolute right-1.5 size-3.5 text-[#8a8f9d] pointer-events-none" />
-                </div>
-
-                <button
-                  id="hero-search-btn"
-                  type="submit"
-                  className="flex items-center justify-center gap-1.5 font-bold text-[11px] uppercase tracking-[0.08em] border-none cursor-pointer px-4 sm:px-6 rounded-xl bg-gold text-[#0a0b0d] hover:brightness-110 active:scale-[0.98] transition-all shrink-0 font-display w-full sm:w-auto"
-                  style={{ height: "40px" }}
-                >
-                  <Search className="size-3.5 hidden sm:inline" />
-                  Search
-                </button>
-              </form>
             </div>
 
             {/* Right Side: Empty spacer so background wallpaper remains visible */}
@@ -373,26 +330,47 @@ function Hero({ counts, onSearch, primaryCats }: { counts: any; onSearch: (q: st
         </div>
       </section>
 
-      {/* Benefits/Feature Strip (Placed below the hero section, completely separate) */}
-      <div className="w-full bg-[#050505] py-6 border-b border-white/[0.02] z-10 relative">
+      {/* Mobile Trust Cards - matching mockup design */}
+      <div className="w-full bg-[#050505] py-5 border-b border-white/[0.02] z-10 relative md:hidden">
+        <div className="container-page">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-2xl border border-gold/15 bg-[#0c0d10]/60 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.45)] w-full">
+            {mobileTrustCards.map((card, idx) => {
+              const CardIcon = card.icon;
+              return (
+                <div key={idx} className="flex flex-col items-center text-center py-3 px-1">
+                  <div className="size-10 rounded-xl flex items-center justify-center bg-gold/10 border border-gold/25 mb-2.5">
+                    <CardIcon className="size-5 text-gold" />
+                  </div>
+                  <div className="font-bold text-[9px] text-white leading-tight mb-1.5">
+                    {card.title}
+                  </div>
+                  <div className="w-5 h-px bg-gold/30 mb-1.5" />
+                  <div className="text-[8px] text-[#6b7080] leading-snug font-medium">
+                    {card.desc}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Benefits/Feature Strip with Flowing Gold Border */}
+      <div className="w-full bg-[#050505] py-6 border-b border-white/[0.02] z-10 relative hidden md:block">
         <div className="container-page">
           <div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-5 rounded-2xl border border-white/5 bg-[#0c0d10]/50 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.45)] w-full"
+            className="grid grid-cols-7 divide-x divide-white/10 p-5 rounded-2xl trust-panel-flow w-full"
           >
-            {benefits.map((item, idx) => {
+            {trustFeatures.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div key={idx} className="flex items-center gap-4 py-2 px-3 lg:px-4">
-                  <div
-                    className="size-9 rounded-xl flex items-center justify-center bg-gold/10 border border-gold/20 shrink-0"
-                  >
-                    <Icon className="size-4.5 text-gold" />
-                  </div>
-                  <div>
-                    <div className="font-bold text-[10.5px] uppercase tracking-wider text-gold">
+                <div key={idx} className={`flex items-start gap-2 py-1 px-1.5 ${idx > 0 ? "pl-3.5" : "pl-1"} pr-1`}>
+                  <Icon className="size-5 text-gold shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <div className="font-bold text-[10px] text-gold tracking-wide leading-tight truncate">
                       {item.title}
                     </div>
-                    <div className="text-[10px] text-[#5c6170] mt-0.5 font-medium leading-snug">
+                    <div className="text-[8.5px] text-[#5c6170] mt-0.5 leading-snug font-medium">
                       {item.desc}
                     </div>
                   </div>
@@ -408,12 +386,12 @@ function Hero({ counts, onSearch, primaryCats }: { counts: any; onSearch: (q: st
 
 function PromotionBanners() {
   return (
-    <section className="container-page py-12">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <section className="container-page py-12 section-gap">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
         
         {/* GAME BUDDIES CARD */}
         <div 
-          className="relative overflow-hidden rounded-3xl border border-purple-500/10 bg-gradient-to-br from-[#12081c] via-[#09040e] to-black p-5 sm:p-8 md:p-10 flex flex-col justify-between min-h-[360px] shadow-[0_0_30px_rgba(157,78,221,0.05)] hover:border-purple-500/25 hover:shadow-[0_0_40px_rgba(157,78,221,0.1)] transition-all duration-500 group"
+          className="promo-card relative overflow-hidden rounded-3xl border border-purple-500/10 bg-gradient-to-br from-[#12081c] via-[#09040e] to-black p-5 sm:p-8 md:p-10 flex flex-col justify-between min-h-[360px] shadow-[0_0_30px_rgba(157,78,221,0.05)] hover:border-purple-500/25 hover:shadow-[0_0_40px_rgba(157,78,221,0.1)] transition-all duration-500 group"
           style={{
             backgroundImage: "linear-gradient(to right, rgba(9, 4, 14, 0.96) 35%, rgba(9, 4, 14, 0) 80%), url('/images/category-banners/Game Buddy.jpg')",
             backgroundSize: "cover",
@@ -437,7 +415,7 @@ function PromotionBanners() {
               </p>
             </div>
 
-            <ul className="space-y-2.5 pt-2">
+            <ul className="hidden sm:block space-y-2.5 pt-2">
               {[
                 "Find verified gamers & teammates",
                 "Duo, Squad or Clan - your choice",
@@ -484,7 +462,7 @@ function PromotionBanners() {
 
         {/* COACH & EARN CARD */}
         <div 
-          className="relative overflow-hidden rounded-3xl border border-gold/10 bg-gradient-to-br from-[#1c1408] via-[#0e0a04] to-black p-5 sm:p-8 md:p-10 flex flex-col justify-between min-h-[360px] shadow-[0_0_30px_rgba(212,160,23,0.05)] hover:border-gold/25 hover:shadow-[0_0_40px_rgba(212,160,23,0.1)] transition-all duration-500 group"
+          className="promo-card relative overflow-hidden rounded-3xl border border-gold/10 bg-gradient-to-br from-[#1c1408] via-[#0e0a04] to-black p-5 sm:p-8 md:p-10 flex flex-col justify-between min-h-[360px] shadow-[0_0_30px_rgba(212,160,23,0.05)] hover:border-gold/25 hover:shadow-[0_0_40px_rgba(212,160,23,0.1)] transition-all duration-500 group"
           style={{
             backgroundImage: "linear-gradient(to right, rgba(14, 10, 4, 0.96) 35%, rgba(14, 10, 4, 0) 80%), url('/images/category-banners/Coach.jpg')",
             backgroundSize: "cover",
@@ -508,7 +486,7 @@ function PromotionBanners() {
               </p>
             </div>
 
-            <ul className="space-y-2.5 pt-2">
+            <ul className="hidden sm:block space-y-2.5 pt-2">
               {[
                 "1-on-1 Coaching Sessions",
                 "Help players improve & rank up",
@@ -559,8 +537,110 @@ function PromotionBanners() {
 }
 
 function PopularCategories({ counts, categories, primaryCats }: { counts: any; categories: any[]; primaryCats: any[] }) {
+  const [categoriesExpanded, setCategoriesExpanded] = useState(false);
+  const mobileFeaturedCats = [
+    {
+      title: "Professional Services",
+      tag: "FREELANCE",
+      desc: "Design, development, marketing, editing & more professional services.",
+      slug: "freelance-services",
+      icon: Briefcase,
+      borderClass: "border-[#e9c46a]/20 hover:border-[#e9c46a]/40",
+      glowClass: "shadow-[0_0_20px_rgba(233,196,106,0.05)]",
+      iconBg: "bg-[#e9c46a]/10 text-[#e9c46a]",
+      glowColor: "group-hover:bg-[#e9c46a]/15",
+      linkText: "Explore Now",
+      arrowColor: "text-[#e9c46a]"
+    },
+    {
+      title: "Digital Products",
+      tag: "",
+      desc: "Templates, digital assets, presets, e-books, tools & more digital products.",
+      slug: "digital-marketplace",
+      icon: Package,
+      borderClass: "border-[#9d4edd]/20 hover:border-[#9d4edd]/40",
+      glowClass: "shadow-[0_0_20px_rgba(157,78,221,0.05)]",
+      iconBg: "bg-[#9d4edd]/10 text-[#9d4edd]",
+      glowColor: "group-hover:bg-[#9d4edd]/15",
+      linkText: "Explore Now",
+      arrowColor: "text-[#9d4edd]"
+    },
+    {
+      title: "Gaming Marketplace",
+      tag: "",
+      desc: "Accounts, in-game credits, boosting services & more gaming items.",
+      slug: "gaming-entertainment",
+      icon: Gamepad2,
+      borderClass: "border-[#00b4d8]/20 hover:border-[#00b4d8]/40",
+      glowClass: "shadow-[0_0_20px_rgba(0,180,216,0.05)]",
+      iconBg: "bg-[#00b4d8]/10 text-[#00b4d8]",
+      glowColor: "group-hover:bg-[#00b4d8]/15",
+      linkText: "Explore Now",
+      arrowColor: "text-[#00b4d8]"
+    },
+    {
+      title: "Gift Cards",
+      tag: "",
+      desc: "Digital gift cards for multiple platforms, games, apps & more.",
+      slug: "gift-cards",
+      icon: Gift,
+      borderClass: "border-[#06d6a0]/20 hover:border-[#06d6a0]/40",
+      glowClass: "shadow-[0_0_20px_rgba(6,214,160,0.05)]",
+      iconBg: "bg-[#06d6a0]/10 text-[#06d6a0]",
+      glowColor: "group-hover:bg-[#06d6a0]/15",
+      linkText: "Explore Now",
+      arrowColor: "text-[#06d6a0]"
+    }
+  ];
+
+  const mobileMoreCats = [
+    {
+      title: "In-Game Credits",
+      slug: "in-game-currency",
+      icon: Coins,
+      color: "text-[#ffb703]"
+    },
+    {
+      title: "Software & Tools",
+      slug: "software-tools",
+      icon: Code,
+      color: "text-[#06d6a0]"
+    },
+    {
+      title: "Subscriptions",
+      slug: "subscriptions",
+      icon: Crown,
+      color: "text-[#f77f00]"
+    },
+    {
+      title: "Hosting & Web Services",
+      slug: "hosting",
+      icon: Server,
+      color: "text-[#4ea8de]"
+    },
+    {
+      title: "Business Services",
+      slug: "business",
+      icon: Briefcase,
+      color: "text-[#e9c46a]"
+    },
+    {
+      title: "Advertising & Promotion",
+      slug: "advertising-services",
+      icon: Megaphone,
+      color: "text-[#ff9f1c]"
+    }
+  ];
   function getCategoryDesign(slug: string, index: number) {
     const designs: Record<string, { color: string; glow: string; border: string; bgHover: string; subtitle: string; icon: any }> = {
+      "gaming-entertainment": {
+        color: "text-[#00b4d8]",
+        glow: "shadow-[0_0_15px_rgba(0,180,216,0.06)] hover:shadow-[0_0_25px_rgba(0,180,216,0.22)]",
+        border: "border-border/80 hover:border-[#00b4d8]/50",
+        bgHover: "hover:bg-[#00b4d8]/5",
+        subtitle: "Gaming Marketplace",
+        icon: Gamepad2,
+      },
       "gaming-accounts": {
         color: "text-[#9d4edd]",
         glow: "shadow-[0_0_15px_rgba(157,78,221,0.06)] hover:shadow-[0_0_25px_rgba(157,78,221,0.22)]",
@@ -825,7 +905,8 @@ function PopularCategories({ counts, categories, primaryCats }: { counts: any; c
 
   return (
     <section className="container-page py-12">
-      <div className="flex items-end justify-between mb-8">
+      {/* Desktop Header */}
+      <div className="hidden md:flex items-end justify-between mb-8">
         <div>
           <h2 className="font-display text-3xl font-bold text-foreground">Explore Our Categories</h2>
         </div>
@@ -833,7 +914,104 @@ function PopularCategories({ counts, categories, primaryCats }: { counts: any; c
           View All Categories <ArrowRight className="size-3.5" />
         </Link>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+
+      {/* Mobile Header */}
+      <div className="flex flex-col items-center text-center mb-8 md:hidden">
+        <h2 className="font-display text-2xl font-bold text-white">
+          Explore Our <span className="text-gold">Categories</span>
+        </h2>
+        <p className="text-[11px] text-[#8e93a3] mt-2 max-w-[320px] leading-relaxed font-semibold">
+          Everything you need from digital products to professional services, all in one secure marketplace.
+        </p>
+      </div>
+
+      {/* Mobile Grid Layout (2x2 Featured + 2x3 More Categories) */}
+      <div className="block md:hidden w-full">
+        {/* Featured 4 Grid */}
+        <div className="grid grid-cols-2 gap-4">
+          {mobileFeaturedCats.map((c, idx) => {
+            const Icon = c.icon;
+            return (
+              <Link
+                key={idx}
+                to="/category/$slug"
+                params={{ slug: c.slug }}
+                className={`group relative overflow-hidden rounded-2xl border ${c.borderClass} bg-[#0c0d10] p-4 flex flex-col justify-between min-h-[190px] ${c.glowClass} transition-all duration-300 active:scale-[0.98] text-left`}
+              >
+                <div className="space-y-2 relative z-10">
+                  <div className={`size-9 rounded-xl flex items-center justify-center ${c.iconBg} border border-white/5`}>
+                    <Icon className="size-4.5" />
+                  </div>
+                  <div>
+                    <h4 className="font-display text-xs md:text-sm font-bold text-white leading-tight">
+                      {c.title}
+                    </h4>
+                    {c.tag && (
+                      <span className="inline-block text-[8px] font-bold text-gold border border-gold/30 bg-gold/5 px-1.5 py-0.5 rounded mt-1 uppercase tracking-wider">
+                        {c.tag}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[10px] text-[#8e93a3] leading-relaxed font-medium">
+                    {c.desc}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider mt-3 relative z-10">
+                  <span className={c.arrowColor}>{c.linkText}</span>
+                  <ArrowRight className={`size-3 ${c.arrowColor} transition-transform group-hover:translate-x-1`} />
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Divider */}
+        <div className="flex items-center justify-center gap-3 my-7">
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/25" />
+          <span className="text-[9px] font-bold text-gold uppercase tracking-[0.24em] flex items-center gap-1 shrink-0">
+            <span className="size-1 rounded-full bg-gold" />
+            More Categories
+            <span className="size-1 rounded-full bg-gold" />
+          </span>
+          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/25" />
+        </div>
+
+        {/* More Categories Grid */}
+        <div className="grid grid-cols-2 gap-2.5">
+          {mobileMoreCats.map((c, idx) => {
+            const Icon = c.icon;
+            return (
+              <Link
+                key={idx}
+                to="/category/$slug"
+                params={{ slug: c.slug }}
+                className="flex items-center justify-between p-3 rounded-xl border border-white/5 bg-[#0b0c0f] hover:border-gold/20 active:scale-[0.98] transition-all text-left"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <Icon className={`size-4 shrink-0 ${c.color}`} />
+                  <span className="text-[10.5px] font-bold text-white truncate leading-none font-semibold">
+                    {c.title}
+                  </span>
+                </div>
+                <ChevronRight className="size-3.5 text-[#5c6170] shrink-0" />
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Explore All Button */}
+        <Link
+          to="/categories"
+          className="w-full h-11 flex items-center justify-center gap-2 rounded-xl border border-gold/30 bg-[#0c0d10]/40 text-gold text-[10.5px] font-bold uppercase tracking-wider hover:bg-gold/5 active:scale-[0.98] transition-all mt-5"
+        >
+          <LayoutGrid className="size-3.5" />
+          <span>Explore All Categories</span>
+          <ArrowRight className="size-3.5" />
+        </Link>
+      </div>
+
+      {/* Desktop: Full card grid with subcategory pills */}
+      <div className="hidden md:grid grid-cols-3 lg:grid-cols-6 gap-4">
         {displayCats.map((c) => {
           const Icon = c.icon;
           const uiSlug = getUiSlugFromDbSlug(c.slug);
@@ -900,31 +1078,79 @@ function PopularCategories({ counts, categories, primaryCats }: { counts: any; c
                   {allSubcategories.length} Active
                 </span>
               </div>
-              <Link to="/categories" className="text-xs font-bold text-gold hover:underline">
-                View All Categories &rarr;
-              </Link>
+              {categoriesExpanded ? (
+                <button
+                  onClick={() => setCategoriesExpanded(false)}
+                  className="text-xs font-bold text-red-400 hover:underline flex items-center gap-1 bg-transparent border-none cursor-pointer font-sans"
+                >
+                  Close <X className="size-3.5" />
+                </button>
+              ) : (
+                <button
+                  onClick={() => setCategoriesExpanded(true)}
+                  className="text-xs font-bold text-gold hover:underline flex items-center gap-1 bg-transparent border-none cursor-pointer font-sans"
+                >
+                  View All &rarr;
+                </button>
+              )}
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {allSubcategories.map((sub: any) => {
-                const parent = categories.find((p: any) => p.id === sub.parent_id);
-                const parentName = parent?.name || "Marketplace";
-                return (
-                  <Link
-                    key={sub.id}
-                    to="/category/$slug"
-                    params={{ slug: getUiSlugFromDbSlug(sub.slug) }}
-                    className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/10 bg-[#101114] hover:bg-surface-elevated hover:border-gold/40 transition-all text-xs cursor-pointer shadow-sm"
+            {/* Scrollable container with bottom fade and toggle controls */}
+            <div className="relative border border-white/5 rounded-2xl bg-[#090a0f]/60 p-4.5 overflow-hidden transition-all duration-500 ease-in-out">
+              <div 
+                className="overflow-y-auto no-scrollbar pb-12 pr-1"
+                style={{ 
+                  maxHeight: categoriesExpanded ? "450px" : "150px", 
+                  transition: "max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1)" 
+                }}
+              >
+                <div className="flex flex-wrap gap-2">
+                  {allSubcategories.map((sub: any) => {
+                    const parent = categories.find((p: any) => p.id === sub.parent_id);
+                    const parentName = parent?.name || "Marketplace";
+                    return (
+                      <Link
+                        key={sub.id}
+                        to="/category/$slug"
+                        params={{ slug: getUiSlugFromDbSlug(sub.slug) }}
+                        className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/10 bg-[#101114] hover:bg-surface-elevated hover:border-gold/40 transition-all text-xs cursor-pointer shadow-sm font-sans"
+                      >
+                        <span className="font-bold text-foreground group-hover:text-gold transition-colors">
+                          {sub.name}
+                        </span>
+                        <span className="text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wider bg-white/5 px-2 py-0.5 rounded-md group-hover:bg-gold/10 group-hover:text-gold transition-colors">
+                          {parentName}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Bottom Fade Gradient (visible when collapsed) */}
+              {!categoriesExpanded && (
+                <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#090a0f] via-[#090a0f]/90 to-transparent pointer-events-none z-10 transition-opacity duration-300" />
+              )}
+
+              {/* Floating button overlay at the bottom */}
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20">
+                {!categoriesExpanded ? (
+                  <button
+                    onClick={() => setCategoriesExpanded(true)}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-full border border-gold/30 bg-[#0c0d10] hover:bg-gold/10 text-[11px] font-bold text-gold shadow-[0_4px_20px_rgba(232,197,58,0.25)] hover:shadow-[0_4px_25px_rgba(232,197,58,0.5)] transition-all cursor-pointer transform hover:scale-105 active:scale-95 duration-200 font-sans"
                   >
-                    <span className="font-bold text-foreground group-hover:text-gold transition-colors">
-                      {sub.name}
-                    </span>
-                    <span className="text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wider bg-white/5 px-2 py-0.5 rounded-md group-hover:bg-gold/10 group-hover:text-gold transition-colors">
-                      {parentName}
-                    </span>
-                  </Link>
-                );
-              })}
+                    View All Categories <ChevronDown className="size-3.5 animate-bounce" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setCategoriesExpanded(false)}
+                    className="flex items-center justify-center size-9 rounded-full border border-red-500/30 bg-[#0c0d10] hover:bg-red-500/10 text-red-400 shadow-xl transition-all cursor-pointer transform hover:scale-110 hover:border-red-400 active:scale-90 duration-200"
+                    title="Close & Retract"
+                  >
+                    <X className="size-5" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         );
@@ -1142,12 +1368,10 @@ function TopRatedSellers() {
     <section className="container-page py-12">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold flex items-center gap-2 text-foreground">
-              Top Rated Sellers <Crown className="size-6 text-gold fill-gold/20 animate-pulse" />
-            </h2>
-          </div>
-          <p className="text-xs font-bold tracking-wider text-muted-foreground mt-1 uppercase">
+          <h2 className="section-heading font-display text-2xl sm:text-3xl font-bold text-foreground">
+            Top Rated Sellers <Crown className="size-6 text-gold fill-gold/20 animate-pulse" />
+          </h2>
+          <p className="section-subheading text-xs font-bold tracking-wider text-muted-foreground mt-1 uppercase">
             Trusted sellers with top quality service and ratings
           </p>
         </div>
@@ -1159,11 +1383,11 @@ function TopRatedSellers() {
       </div>
 
       <div className="relative">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 py-2">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 py-2">
           {sellers.map((s, idx) => (
             <div 
               key={idx}
-              className="relative bg-[#101114] border border-white/5 rounded-2xl p-6 pt-8 flex flex-col items-center justify-between text-center transition-all hover:border-gold/40 hover:shadow-[0_0_20px_rgba(212,175,55,0.05)] min-h-[350px] overflow-hidden"
+              className="seller-card relative bg-[#101114] border border-white/5 rounded-2xl p-6 pt-8 flex flex-col items-center justify-between text-center transition-all hover:border-gold/40 hover:shadow-[0_0_20px_rgba(212,175,55,0.05)] min-h-[350px] overflow-hidden"
             >
               {/* Corner Ribbon */}
               <div className={`absolute top-0 left-0 px-3 py-1 text-[9px] font-bold uppercase tracking-wider rounded-br-xl flex items-center gap-1 ${
@@ -1345,7 +1569,7 @@ function FeaturedSection({ activeSearch, onClearSearch }: { activeSearch: string
   }
 
   return (
-    <section className="container-page py-14">
+    <section className="container-page py-14 section-gap">
       <div className="flex items-end justify-between mb-8">
         <h2 className="font-display text-2xl sm:text-3xl font-bold">
           {activeSearch ? `Search Results for "${activeSearch}"` : "Featured Listings"}
@@ -1378,7 +1602,7 @@ function FeaturedSection({ activeSearch, onClearSearch }: { activeSearch: string
               {spotlightListings.length} / 5 slots filled
             </span>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="listing-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {spotlightListings.map((l) => (
               <ListingCard key={l.id} l={l} />
             ))}
@@ -1387,7 +1611,7 @@ function FeaturedSection({ activeSearch, onClearSearch }: { activeSearch: string
       )}
 
       {loadingListings ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="listing-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
           {[...Array(5)].map((_, i) => (
             <div
               key={i}
@@ -1428,7 +1652,7 @@ function FeaturedSection({ activeSearch, onClearSearch }: { activeSearch: string
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="listing-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {liveListings.map((l) => (
               <ListingCard key={l.id} l={l} />
             ))}
@@ -1477,13 +1701,13 @@ function HowItWorks() {
         </p>
       </div>
 
-      <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+      <div className="step-grid mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
         {steps.map((s) => {
           const Icon = s.icon;
           return (
             <div key={s.n} className="flex flex-col items-center relative w-full">
               {/* Step Card */}
-              <div className="w-full rounded-2xl p-6 flex flex-col items-center justify-between transition-all bg-[#101114] min-h-[220px] border border-border/80 hover:border-gold/30 hover:scale-[1.01] hover:shadow-[0_0_15px_rgba(212,160,23,0.05)]">
+              <div className="step-card w-full rounded-2xl p-6 flex flex-col items-center justify-between transition-all bg-[#101114] min-h-[220px] border border-border/80 hover:border-gold/30 hover:scale-[1.01] hover:shadow-[0_0_15px_rgba(212,160,23,0.05)]">
                 {/* Step Circle */}
                 <div className="size-16 rounded-full border border-gold/30 bg-gold/5 flex items-center justify-center mb-4 relative transition-colors">
                   <Icon className="size-6 text-gold" />
@@ -1614,18 +1838,18 @@ function TrendingListings() {
   if (!listings || listings.length === 0) return null;
 
   return (
-    <section className="container-page py-10">
+    <section className="container-page py-10 section-gap">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold flex items-center gap-2">
+          <h2 className="section-heading font-display text-2xl sm:text-3xl font-bold flex items-center gap-2">
             Trending Listings <Flame className="size-6 text-orange-500 fill-orange-500/20 animate-pulse" />
           </h2>
-          <p className="text-xs font-bold tracking-wider text-muted-foreground mt-1 uppercase">
+          <p className="section-subheading text-xs font-bold tracking-wider text-muted-foreground mt-1 uppercase">
             The most viewed and popular listings right now
           </p>
         </div>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="listing-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         {listings.map((l) => (
           <ListingCard key={l.id} l={l} />
         ))}

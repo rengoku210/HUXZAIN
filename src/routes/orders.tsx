@@ -134,12 +134,16 @@ function OrdersPage() {
     try {
       let inv: any = null;
       try {
-        const { data: rpcInv } = await supabase.rpc("create_seller_invoice", {
+        const { data: rpcInv, error: rpcErr } = await supabase.rpc("create_seller_invoice", {
           p_order_id: orderId,
         });
-        inv = rpcInv;
-      } catch (_rpcErr) {
-        console.warn("RPC create_seller_invoice failed, falling back to direct order invoice generation.");
+        if (!rpcErr) {
+          inv = rpcInv;
+        } else {
+          console.warn("RPC create_seller_invoice failed:", rpcErr.message);
+        }
+      } catch (err) {
+        console.warn("RPC create_seller_invoice threw exception, falling back to direct order invoice generation:", err);
       }
 
       if (!inv) {
@@ -151,17 +155,21 @@ function OrdersPage() {
           id: targetOrder.id,
           order_id: targetOrder.id,
           invoice_number: `HXZ-INV-${cleanNumber}`,
+          invoice_date: targetOrder.created_at || new Date().toISOString(),
+          generated_at: new Date().toISOString(),
           buyer_id: targetOrder.buyer_id,
           seller_id: targetOrder.seller_id,
           buyer_name: user?.email ? user.email.split("@")[0] : "Verified Buyer",
-          seller_name: "Verified Merchant",
-          buyer_gstin: null,
-          seller_gstin: null,
-          item_title: targetOrder.listing_title || "Marketplace Product Purchase",
-          amount_total: targetOrder.amount_inr || targetOrder.amount_total || 0,
-          commission_fee: targetOrder.commission_inr || Math.round((targetOrder.amount_inr || 0) * 0.05),
-          gst_fee: Math.round(((targetOrder.commission_inr || (targetOrder.amount_inr || 0) * 0.05)) * 0.18),
-          created_at: targetOrder.created_at || new Date().toISOString(),
+          buyer_email: user?.email || "",
+          seller_display_name: "Verified Merchant",
+          product_title: targetOrder.listing_title || "Marketplace Product Purchase",
+          payment_method: targetOrder.payment_method || "escrow",
+          status: "paid",
+          source: "system",
+          gross_amount_cents: (targetOrder.amount_inr || targetOrder.amount_total || 0) * 100,
+          platform_fee_cents: (targetOrder.commission_inr || Math.round((targetOrder.amount_inr || 0) * 0.05)) * 100,
+          gst_on_fee_cents: Math.round(((targetOrder.commission_inr || (targetOrder.amount_inr || 0) * 0.05)) * 0.18) * 100,
+          net_seller_cents: ((targetOrder.amount_inr || 0) - (targetOrder.commission_inr || Math.round((targetOrder.amount_inr || 0) * 0.05))) * 100,
         };
       }
 
@@ -171,7 +179,7 @@ function OrdersPage() {
         .eq("singleton", true)
         .maybeSingle();
 
-      await generateInvoicePDF(inv, temp || undefined, true, true);
+      await generateInvoicePDF(inv, temp || undefined, false, true);
 
       toast.success(`Invoice ${inv.invoice_number} downloaded successfully!`, { id: toastId });
     } catch (e: any) {

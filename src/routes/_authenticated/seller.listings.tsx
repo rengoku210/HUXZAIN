@@ -2112,6 +2112,8 @@ function ListingModal({
               className="w-full h-11 px-4 rounded-xl border border-white/5 bg-[#0d0e11]/80 text-sm text-white focus:outline-none focus:border-gold/40 font-sans"
             />
           </div>
+
+          <TransactionSummaryPanel summary={transactionSummary} variant="listing" />
         </div>
 
         {/* ─── CARD 5: CATEGORY SPECIFICATIONS ─── */}

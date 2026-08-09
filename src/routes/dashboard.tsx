@@ -797,7 +797,7 @@ function DashboardPage() {
               </div>
 
               {/* Statistics Grid */}
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="listing-grid grid grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="p-5 rounded-2xl border border-border bg-surface/30 space-y-1 relative overflow-hidden">
                   <div className="text-[10px] uppercase font-bold text-muted-foreground">Active Orders</div>
                   <div className="font-display text-2xl font-bold text-foreground">{activeOrdersCount}</div>
@@ -1256,7 +1256,7 @@ function DashboardPage() {
               </div>
 
               <form onSubmit={handleProfileSave} className="p-6 rounded-2xl border border-border bg-surface/30 space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="listing-grid grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
                     <label className="text-[10px] uppercase font-bold text-muted-foreground">Display Name</label>
                     <input
@@ -1363,7 +1363,7 @@ function DashboardPage() {
               <form onSubmit={handlePasswordUpdate} className="p-6 rounded-2xl border border-border bg-surface/30 space-y-4">
                 <h3 className="font-display text-sm font-bold text-gold">Update Password</h3>
                 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="listing-grid grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
                     <label className="text-[10px] uppercase font-bold text-muted-foreground">New Password</label>
                     <input

@@ -540,7 +540,7 @@ function ProductPage() {
         `}} />
       )}
       <Header />
-      <main className="flex-1 container-page py-8 pb-24 md:pb-8">
+      <main className="flex-1 container-page py-8 pb-24 md:pb-8 section-gap">
         <nav className="flex items-center gap-1.5 text-xs text-muted-foreground mb-6">
           <Link to="/" className="hover:text-foreground">
             Home
@@ -603,10 +603,10 @@ function ProductPage() {
                     </div>
                   )}
                   <div className="min-w-0 mb-1 z-10">
-                    <h3 className="font-display font-bold text-sm truncate text-foreground flex items-center gap-1.5">
+                    <h3 className="section-heading font-display font-bold text-sm truncate text-foreground flex items-center gap-1.5">
                       <Link 
                         to="/search" 
-                        search={{ q: sellerProfile?.username ?? seller }}
+                        search={{ seller: sellerProfile?.username ?? seller }}
                         className="hover:underline decoration-gold underline-offset-2"
                       >
                         {seller}
@@ -664,7 +664,7 @@ function ProductPage() {
 
             {listing.attributes && Object.keys(listing.attributes).length > 0 && listing.attributes.type !== "generic" && (
               <div className="mt-6">
-                <h3 className="text-sm font-semibold mb-3 text-gold">Specifications</h3>
+                <h3 className="section-heading text-sm font-semibold mb-3 text-gold">Specifications</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm">
                   {dynamicFields.length > 0 ? (
                     dynamicFields.map((field) => {
@@ -716,7 +716,7 @@ function ProductPage() {
             {isBoosting && matchedRanks.length > 0 && (
               <div className="mt-6 p-5 rounded-2xl border border-gold/20 bg-surface/20 space-y-4">
                 <div className="flex items-center justify-between border-b border-border/40 pb-2">
-                  <h3 className="text-xs font-bold text-gold uppercase tracking-wider">Rank Boosting Calculator</h3>
+                  <h3 className="section-heading text-xs font-bold text-gold uppercase tracking-wider">Rank Boosting Calculator</h3>
                   <span className="text-[10px] text-muted-foreground uppercase font-semibold">Instant Estimate</span>
                 </div>
                 <div className="grid grid-cols-2 gap-4">

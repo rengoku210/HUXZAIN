@@ -17,7 +17,15 @@ import {
   X,
   LayoutGrid,
   ArrowRight,
-  TrendingUp
+  TrendingUp,
+  Gamepad2,
+  Coins,
+  Rocket,
+  Users2,
+  GraduationCap,
+  Trophy,
+  ChevronsUp,
+  UserCheck
 } from "lucide-react";
 import type { Category } from "@/lib/marketplace/categoryService";
 import type { ListingLike } from "@/lib/marketplace/listing-adapter";
@@ -248,7 +256,10 @@ function CategoryPage() {
       const categories = (allCats ?? []) as Category[];
       const dbSlug = getDbSlugFromUiSlug(slug);
       const dbCat = categories.find((c) => c.slug === dbSlug) ?? null;
-      const resolved = dbCat ?? (staticMeta ? { id: slug, name: staticMeta.title, slug } : null);
+      const resolved = dbCat ? { ...dbCat } : (staticMeta ? { id: slug, name: staticMeta.title, slug } : null);
+      if (resolved && resolved.slug === "gaming-entertainment") {
+        resolved.name = "Gaming Marketplace";
+      }
 
       if (!active) return;
       if (!resolved) {
@@ -266,9 +277,21 @@ function CategoryPage() {
       const childCats = dbCat ? categories.filter((c) => c.parent_id === dbCat.id) : [];
       setChildren(childCats);
 
+      const isGamingPortal = slug === "gaming-entertainment";
+
       // Build listing query targeting parent, subcategories, and grandchildren
       let targetIds = [resolved.id];
-      if (dbCat) {
+      if (isGamingPortal) {
+        const gamingDbSlugs = ["accounts", "currency", "boosting", "coaching", "more"];
+        const gamingCats = categories.filter((c) => 
+          gamingDbSlugs.includes(c.slug) || 
+          gamingDbSlugs.includes(getDbSlugFromUiSlug(c.slug)) ||
+          gamingDbSlugs.includes(getUiSlugFromDbSlug(c.slug))
+        );
+        const gamingCatIds = gamingCats.map(c => c.id);
+        const grandIds = categories.filter((c) => c.parent_id && gamingCatIds.includes(c.parent_id)).map(c => c.id);
+        targetIds = [resolved.id, ...gamingCatIds, ...grandIds];
+      } else if (dbCat) {
         const subIds = childCats.map(c => c.id);
         targetIds = [...targetIds, ...subIds];
         const grandIds = categories.filter((c) => subIds.includes(c.parent_id ?? "")).map(c => c.id);
@@ -345,11 +368,13 @@ function CategoryPage() {
   if (category && allCategories.length) {
     let cur: Category | undefined = allCategories.find((c) => c.id === category.id) ?? category;
     while (cur) {
-      breadcrumb.unshift({ name: cur.name, slug: cur.slug });
+      const displayName = cur.slug === "gaming-entertainment" || cur.name === "Gaming & Entertainment" ? "Gaming Marketplace" : cur.name;
+      breadcrumb.unshift({ name: displayName, slug: cur.slug });
       cur = allCategories.find((c) => c.id === cur?.parent_id);
     }
   } else if (category) {
-    breadcrumb.push({ name: category.name, slug: category.slug });
+    const displayName = category.slug === "gaming-entertainment" || category.name === "Gaming & Entertainment" ? "Gaming Marketplace" : category.name;
+    breadcrumb.push({ name: displayName, slug: category.slug });
   }
 
   if (!loading && notFound) {
@@ -407,11 +432,18 @@ function CategoryPage() {
       "ai-tools": ShieldCheck,
       "microsoft": LayoutGrid,
       "adobe": BadgeCheck,
+      "canva-design": LayoutGrid,
+      "jetbrains": Lock,
       "developer-tools": Lock,
       "operating-systems": ShieldCheck,
       "antivirus-security": ShieldCheck,
       "vpn-services": Lock,
       "cloud-storage": Headphones,
+      "video-editing": BadgeCheck,
+      "business-software": Lock,
+      "audio-production": Headphones,
+      "remote-access": Lock,
+      "utilities-others": LayoutGrid,
     };
     return map[slugName] || ShieldCheck;
   };
@@ -420,11 +452,268 @@ function CategoryPage() {
     c.name.toLowerCase().includes(subSearchQuery.toLowerCase())
   );
 
-  const displayLimit = 23;
-  const showViewAllCard = filteredChildren.length > displayLimit;
-  const displayedChildren = showViewAllCard
-    ? filteredChildren.slice(0, displayLimit)
-    : filteredChildren;
+  const { desktopSubcards, mobileSubcards } = useMemo(() => {
+    const sorted = [...children].sort((a, b) => {
+      const aCount = getListingCountVal(a);
+      const bCount = getListingCountVal(b);
+      if (aCount !== bCount) return bCount - aCount;
+      return a.name.localeCompare(b.name);
+    });
+
+    const desktopItems = sorted.slice(0, 19);
+    const dCards = desktopItems.map(c => ({
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      count: getListingCountVal(c)
+    }));
+
+    if (sorted.length > 19) {
+      dCards.push({
+        id: "view-all-card",
+        name: category?.slug === "gaming-accounts" ? "View All Games" : `View All Categories`,
+        slug: "view-all",
+        count: children.length
+      });
+    } else {
+      dCards.push({
+        id: "view-all-card",
+        name: category?.slug === "gaming-accounts" ? "View All Games" : `View All Categories`,
+        slug: "view-all",
+        count: children.length
+      });
+    }
+
+    const mobileItems = sorted.slice(0, 10);
+    const mCards = mobileItems.map(c => ({
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      count: getListingCountVal(c)
+    }));
+
+    return { desktopSubcards: dCards, mobileSubcards: mCards };
+  }, [children, category, listings, allCategories]);
+
+  const isGamingPortal = slug === "gaming-entertainment";
+
+  if (isGamingPortal && category) {
+    const gamingPortalCategories = [
+      {
+        title: "Gaming Accounts",
+        desc: "Buy and sell verified gaming accounts & profiles.",
+        slug: "gaming-accounts",
+        icon: UserCheck,
+      },
+      {
+        title: "In-Game Credits",
+        desc: "Top up your favorite games with in-game currency.",
+        slug: "in-game-currency",
+        icon: Coins,
+      },
+      {
+        title: "Boosting Services",
+        desc: "Rank up, complete missions and achieve more.",
+        slug: "boosting-services",
+        icon: ChevronsUp,
+      },
+      {
+        title: "Game Buddy",
+        desc: "Find skilled players to play and enjoy together.",
+        slug: "game-buddies",
+        icon: Users2,
+      },
+      {
+        title: "Coaching Services",
+        desc: "Learn from pro players and improve your gameplay.",
+        slug: "coaching-services",
+        icon: GraduationCap,
+      },
+    ];
+
+    const displayListings = listings.slice(0, 5);
+
+    const portalTrustBadges = [
+      { title: "Secure Payments", desc: "Your money is protected with escrow system.", icon: ShieldCheck },
+      { title: "Verified & Trusted Sellers", desc: "Only verified sellers for a safe experience.", icon: BadgeCheck },
+      { title: "Fast & Reliable Delivery", desc: "Get your digital items quickly and safely.", icon: ShoppingBag },
+      { title: "Buyer Protection", desc: "Full protection and support for every order.", icon: ShieldCheck }
+    ];
+
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 container-page py-10 space-y-10">
+          <Breadcrumb paths={breadcrumb} />
+
+          {/* Hero Banner Section */}
+          <div className="relative rounded-[2rem] overflow-hidden min-h-[320px] flex flex-col justify-end border border-white/5 shadow-2xl p-8 md:p-12 bg-[#0c0d10] text-left">
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0c0d10] via-[#0c0d10]/90 to-transparent z-0" />
+            <div className="absolute inset-0 bg-radial-gradient z-0 opacity-20" style={{
+              backgroundImage: 'radial-gradient(circle at right, rgba(232,197,58,0.15) 0%, transparent 60%)'
+            }} />
+            
+            {/* Ambient Background Art styling */}
+            <div className="absolute right-12 bottom-0 top-0 w-1/3 opacity-30 pointer-events-none hidden md:block" style={{
+              backgroundImage: 'radial-gradient(ellipse at center, rgba(232,197,58,0.08), transparent 70%)'
+            }} />
+
+            <div className="relative z-10 max-w-3xl space-y-4">
+              <h1 className="font-display text-4xl md:text-5xl font-extrabold text-white">
+                Gaming Marketplace
+              </h1>
+              <p className="text-[14px] md:text-[16px] text-[#8e93a3] max-w-xl leading-relaxed font-semibold">
+                Buy, sell and access trusted gaming services through HUXZAIN's secure marketplace.
+              </p>
+
+              {/* Banner TrustBadges Strip */}
+              <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-[11px] font-bold text-muted-foreground uppercase tracking-[0.1em]">
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="size-4 text-gold" />
+                  <span>Secure Escrow</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <BadgeCheck className="size-4 text-gold" />
+                  <span>Verified Sellers</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="size-4 text-gold" />
+                  <span>Buyer Protection</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <ShoppingBag className="size-4 text-gold" />
+                  <span>Fast & Reliable Delivery</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Subcategories Grid */}
+          <div className="flex md:grid overflow-x-auto md:overflow-x-visible snap-x md:snap-none md:grid-cols-5 gap-4 pb-4 md:pb-0 scrollbar-none no-scrollbar w-full">
+            {gamingPortalCategories.map((c, idx) => {
+              const Icon = c.icon;
+              return (
+                <div
+                  key={idx}
+                  onClick={() => navigate({ to: "/category/$slug", params: { slug: c.slug } })}
+                  className="group bg-[#0a0b0e] border border-white/5 p-5 rounded-2xl hover:border-gold/30 hover:bg-gold/[0.01] transition-all flex flex-col md:flex-row items-center justify-between md:justify-start gap-4 cursor-pointer text-center md:text-left shadow-lg active:scale-[0.98] w-[150px] md:w-full shrink-0 snap-start min-h-[220px] md:min-h-0"
+                >
+                  <div className="size-11 rounded-xl bg-gold/5 border border-gold/15 flex items-center justify-center text-gold group-hover:bg-gold/10 transition-all shrink-0">
+                    <Icon className="size-5.5 text-gold" />
+                  </div>
+                  
+                  {/* Mobile Details Layout */}
+                  <div className="flex flex-col justify-between flex-1 md:hidden w-full h-full min-h-0">
+                    <div>
+                      <h4 className="font-bold text-xs text-white group-hover:text-gold transition-colors leading-snug">
+                        {c.title}
+                      </h4>
+                      <p className="text-[9.5px] text-[#8e93a3] mt-2 font-medium leading-relaxed">
+                        {c.desc}
+                      </p>
+                    </div>
+                    <div className="text-gold font-bold self-end mt-2">→</div>
+                  </div>
+
+                  {/* Desktop Details Layout */}
+                  <div className="hidden md:block min-w-0">
+                    <h4 className="font-bold text-sm text-white group-hover:text-gold transition-colors leading-tight">
+                      {c.title}
+                    </h4>
+                    <p className="text-[11px] text-[#8e93a3] mt-1.5 font-medium leading-relaxed">
+                      {c.desc} <span className="text-gold font-bold ml-0.5 group-hover:translate-x-1 inline-block transition-transform">→</span>
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Trending Marketplace Listings Section */}
+          <div className="space-y-6 pt-4 text-left">
+            <div className="flex items-center justify-between">
+              <h3 className="section-heading font-display font-bold text-lg text-white flex items-center gap-2">
+                <TrendingUp className="size-4.5 text-gold" />
+                Trending Listings
+              </h3>
+              <Link 
+                to="/search" 
+                search={{ category: "gaming-entertainment" }} 
+                className="text-xs text-gold font-bold hover:underline flex items-center gap-1"
+              >
+                View All <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+
+            {loading ? (
+              <div className="flex md:grid overflow-x-auto md:overflow-x-visible gap-4 pb-4 md:pb-0 md:grid-cols-5 w-full">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="rounded-2xl border border-white/5 bg-surface/40 h-64 animate-pulse w-[180px] md:w-auto shrink-0" />
+                ))}
+              </div>
+            ) : displayListings.length === 0 ? (
+              <div className="py-12 flex flex-col items-center justify-center text-center gap-3 border border-dashed border-white/5 rounded-2xl bg-[#0a0b0d]/30">
+                <PackageOpen className="size-10 text-muted-foreground/30" />
+                <p className="text-sm text-muted-foreground">No active gaming listings found.</p>
+              </div>
+            ) : (
+              <>
+                {/* Mobile: horizontal scrollable listings */}
+                <div className="flex md:hidden overflow-x-auto snap-x snap-mandatory gap-3.5 pb-4 scrollbar-none no-scrollbar w-full">
+                  {displayListings.slice(0, 4).map((l) => (
+                    <div key={l.id} className="w-[180px] shrink-0 snap-start">
+                      <ListingCard l={l} />
+                    </div>
+                  ))}
+                </div>
+                {/* Desktop: 5 listings grid */}
+                <div className="listing-grid hidden md:grid grid-cols-5 gap-4">
+                  {displayListings.map((l) => (
+                    <ListingCard key={l.id} l={l} />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Trust Badges Strip */}
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 p-5 rounded-2xl bg-[#0a0b0e] border border-white/5 lg:divide-x divide-white/5 shadow-inner">
+            {portalTrustBadges.map((badge, idx) => (
+              <div key={idx} className={`flex items-center gap-4 text-left py-2.5 lg:py-0 lg:px-6 ${idx === 0 ? "lg:pl-0" : ""}`}>
+                <badge.icon className="size-8 text-gold shrink-0" />
+                <div>
+                  <div className="font-bold text-xs text-white leading-normal uppercase">{badge.title}</div>
+                  <div className="text-[10px] text-muted-foreground mt-1 leading-relaxed font-semibold">{badge.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Become a Seller CTA Banner */}
+          <div className="relative rounded-2xl border border-gold/15 bg-gradient-to-r from-[#0c0d10] via-gold/[0.02] to-[#0c0d10] p-6 flex flex-col sm:flex-row items-center justify-between gap-6 overflow-hidden shadow-xl text-left">
+            <div className="absolute -left-12 -bottom-12 size-40 bg-gold/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="flex items-center gap-4 relative z-10">
+              <div className="size-14 rounded-xl flex items-center justify-center bg-gold/10 border border-gold/20 shrink-0 text-gold shadow-md">
+                <Trophy className="size-7" />
+              </div>
+              <div>
+                <h4 className="font-display font-bold text-white text-base">Become a Seller on HUXZAIN</h4>
+                <p className="text-xs text-[#8e93a3] mt-1 font-medium">Start selling your gaming services and reach thousands of buyers.</p>
+              </div>
+            </div>
+            <button 
+              onClick={() => navigate({ to: "/seller/verification" as any })}
+              className="px-6 h-11 rounded-xl bg-gold text-[#0a0b0d] font-bold text-xs uppercase tracking-wider hover:brightness-110 active:scale-[0.98] transition-all flex items-center gap-1.5 shrink-0 shadow-lg cursor-pointer"
+            >
+              Start Selling
+              <ArrowRight className="size-3.5" />
+            </button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -433,30 +722,107 @@ function CategoryPage() {
         <Breadcrumb paths={breadcrumb} />
 
         {category && (
-          <CategoryHeroBanner category={category} staticMeta={staticMeta} />
+          isParentPage ? (
+            <div className="relative rounded-[2rem] overflow-hidden min-h-[260px] flex flex-col justify-end border border-white/5 shadow-2xl p-6 md:p-10 bg-[#0c0d10] text-left mb-8">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0c0d10] via-[#0c0d10]/95 to-transparent z-0" />
+              <div className="absolute inset-0 bg-radial-gradient z-0 opacity-20" style={{
+                backgroundImage: 'radial-gradient(circle at right, rgba(232,197,58,0.15) 0%, transparent 60%)'
+              }} />
+              
+              {/* Right side pedestal H logo artwork mockup */}
+              <div className="absolute right-10 bottom-0 top-0 w-1/3 opacity-40 pointer-events-none hidden md:flex items-center justify-center z-10">
+                <div className="relative size-40 flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-full border border-gold/10 animate-pulse" />
+                  <div className="absolute size-32 rounded-full border border-gold/20" />
+                  <div className="absolute size-24 rounded-full bg-gradient-to-t from-gold/20 to-transparent blur-md bottom-2" />
+                  <div className="absolute bottom-4 w-28 h-4 bg-gradient-to-r from-gold/30 via-gold/50 to-gold/30 rounded-full border border-gold/40 shadow-[0_0_20px_rgba(255,215,0,0.3)] flex items-center justify-center">
+                    <div className="w-20 h-2 bg-[#0c0d10] rounded-full opacity-60" />
+                  </div>
+                  <div className="font-display font-extrabold text-4xl text-transparent bg-clip-text bg-gradient-to-b from-white via-gold to-gold-dark drop-shadow-[0_0_15px_rgba(255,215,0,0.4)] z-10 select-none pb-4 animate-bounce duration-[3000ms]">
+                    H
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative z-10 max-w-2xl space-y-3.5">
+                <div className="flex items-center gap-3">
+                  <div className="size-11 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center text-gold shadow-md">
+                    <Gamepad2 className="size-5.5" />
+                  </div>
+                  <h1 className="font-display text-3xl md:text-4xl font-extrabold text-white">
+                    {category.name}
+                  </h1>
+                </div>
+                <p className="text-xs md:text-sm text-[#8e93a3] max-w-xl leading-relaxed font-semibold">
+                  {category.slug === "gaming-accounts"
+                    ? "Browse verified gaming account listings across the world's most popular titles."
+                    : category.slug === "in-game-currency"
+                    ? "Top up your favorite games with in-game currency safely and instantly."
+                    : category.slug === "software-tools"
+                    ? "Acquire licensed software, utilities, templates & professional development tools."
+                    : `Browse verified listings and services under ${category.name}.`}
+                </p>
+
+                {/* Trust badges check strip */}
+                <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-[10px] font-bold text-muted-foreground uppercase tracking-[0.1em]">
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck className="size-4.5 text-gold" />
+                    <span>Escrow Protected</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <UserCheck className="size-4.5 text-gold" />
+                    <span>Verified Sellers</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck className="size-4.5 text-gold" />
+                    <span>Buyer Protection</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Lock className="size-4.5 text-gold" />
+                    <span>Secure Transactions</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <CategoryHeroBanner category={category} staticMeta={staticMeta} />
+          )
         )}
 
         {isParentPage ? (
           <div className="space-y-10">
-            {/* Trust Badges */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              {getCategoryTrustBadges(category?.slug).map((badge, idx) => (
-                <div key={idx} className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-[#0a0b0d]/50 border border-white/5 shadow-sm text-left">
-                  <div className={`p-2.5 rounded-xl bg-surface-elevated border border-white/5 ${badge.color}`}>
-                    <badge.icon className="size-5" />
-                  </div>
-                  <div>
-                    <div className="font-bold text-xs text-white leading-normal">{badge.title}</div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5 leading-normal">{badge.desc}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            {/* Subcategories Selector Grid */}
+            <section className="text-left space-y-6">
+              <div className="flex items-center justify-between">
+                <h3 className="font-display font-bold text-lg text-white">
+                  {category?.slug === "gaming-accounts" ? "All Games" : `All ${category?.name} Categories`}
+                  <span className="text-xs text-muted-foreground font-normal ml-2">
+                    ({children.length} total)
+                  </span>
+                </h3>
 
-            {/* Custom Search Box & Featured Collection filter tags */}
-            <div className="space-y-4">
-              <div className="relative max-w-xl mx-auto">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                {/* Search Bar inside All Games section on the right side */}
+                <div className="relative w-64 hidden md:block">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                  <input
+                    type="text"
+                    value={subSearchQuery}
+                    onChange={(e) => setSubSearchQuery(e.target.value)}
+                    placeholder={
+                      category?.slug === "gaming-accounts"
+                        ? "Search a game..."
+                        : category?.slug === "software-tools"
+                        ? "Search a software or tool..."
+                        : `Search category...`
+                    }
+                    className="w-full h-10 pl-10 pr-4 rounded-xl bg-[#0a0b0e] border border-white/5 focus:border-gold/30 outline-none text-xs text-white placeholder-muted-foreground/60 transition-colors"
+                  />
+                </div>
+              </div>
+
+              {/* Mobile Search input */}
+              <div className="relative w-full md:hidden">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <input
                   type="text"
                   value={subSearchQuery}
@@ -465,111 +831,146 @@ function CategoryPage() {
                     category?.slug === "gaming-accounts"
                       ? "Search a game..."
                       : category?.slug === "software-tools"
-                      ? "Search software..."
-                      : `Search inside ${category?.name || "category"}...`
+                      ? "Search a software or tool..."
+                      : `Search category...`
                   }
-                  className="w-full h-12 pl-11 pr-4 rounded-2xl bg-surface border border-border focus:border-gold/50 outline-none text-sm transition-colors text-white"
+                  className="w-full h-10 pl-10 pr-4 rounded-xl bg-[#0a0b0e] border border-white/5 focus:border-gold/30 outline-none text-xs text-white placeholder-muted-foreground/60 transition-colors"
                 />
               </div>
 
-              {/* Horizontal Scroll Pill Filters */}
-              {children.length > 0 && (
-                <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none no-scrollbar justify-start md:justify-center">
-                  {children.slice(0, 10).map((c) => (
-                    <button
-                      key={c.id}
-                      onClick={() => navigate({ to: "/category/$slug", params: { slug: getUiSlugFromDbSlug(c.slug) } })}
-                      className="px-4 py-1.5 rounded-full border border-white/5 bg-[#0a0b0d]/50 hover:border-gold/30 text-xs font-semibold text-muted-foreground hover:text-white transition-all whitespace-nowrap cursor-pointer shrink-0"
-                    >
-                      {c.name}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Subcategories Selector Grid */}
-            <section className="text-left">
-              <div className="flex items-center justify-between mb-5">
-                <h3 className="font-display font-bold text-lg text-white">
-                  {category?.slug === "gaming-accounts" ? "All Games" : `All ${category?.name} Categories`}
-                  <span className="text-xs text-muted-foreground font-normal ml-2">
-                    ({children.length}+ items)
-                  </span>
-                </h3>
-                <button
-                  onClick={() => setShowAllSubs(true)}
-                  className="text-xs text-gold font-bold hover:underline bg-transparent border-none cursor-pointer"
-                >
-                  View All ({children.length})
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {displayedChildren.map((c) => {
-                  const IconComponent = getSubcategoryIcon(c.slug);
-                  const listCount = getListingCountVal(c);
-                  return (
+              {/* Mobile View: 2-column horizontal list cards */}
+              <div className="grid grid-cols-2 gap-3 md:hidden">
+                {mobileSubcards
+                  .filter(c => c.name.toLowerCase().includes(subSearchQuery.toLowerCase()))
+                  .map((c) => (
                     <div
                       key={c.id}
                       onClick={() => navigate({ to: "/category/$slug", params: { slug: getUiSlugFromDbSlug(c.slug) } })}
-                      className="group p-5 rounded-2xl border border-white/5 bg-[#0d0e11]/80 hover:bg-surface-elevated/70 hover:border-gold/20 transition-all flex items-center justify-between cursor-pointer text-left"
+                      className="group flex items-center justify-between p-3.5 rounded-xl border border-white/5 bg-[#0a0b0d] hover:border-gold/30 transition-all cursor-pointer min-h-[64px]"
                     >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="size-11 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center text-gold group-hover:bg-gold/20 transition-all shrink-0">
-                          <IconComponent className="size-5" />
+                      <div className="min-w-0">
+                        <div className="font-bold text-xs text-white group-hover:text-gold transition-colors truncate">
+                          {c.name}
                         </div>
-                        <div className="min-w-0">
-                          <h4 className="font-bold text-sm text-white group-hover:text-gold transition-colors truncate">
-                            {c.name}
-                          </h4>
-                          <p className="text-[10px] text-muted-foreground mt-0.5 truncate max-w-[200px]">
-                            {getSubtags(c)}
-                          </p>
-                          <p className="text-[9px] font-mono text-gold mt-1 font-bold">
-                            {listCount.toLocaleString()} {listCount === 1 ? "Listing" : "Listings"}
-                          </p>
+                        <div className="text-[9px] text-[#8e93a3] mt-1 font-semibold flex items-center gap-1">
+                          <span className="text-gold">•</span>
+                          {c.count.toLocaleString()} {c.count === 1 ? "Listing" : "Listings"}
                         </div>
                       </div>
                       <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-gold group-hover:translate-x-0.5 transition-all shrink-0" />
                     </div>
-                  );
-                })}
-
-                {/* View All Grid Card in the bottom-right slot */}
-                {showViewAllCard && (
-                  <div
-                    onClick={() => setShowAllSubs(true)}
-                    className="group p-5 rounded-2xl border border-gold/20 bg-gold/[0.02] hover:bg-gold/[0.05] transition-all flex items-center justify-center cursor-pointer text-center relative overflow-hidden"
-                  >
-                    <div className="flex flex-col items-center gap-1.5 py-1">
-                      <LayoutGrid className="size-6 text-gold group-hover:scale-105 transition-all" />
-                      <div className="font-bold text-sm text-gold">
-                        {getCategoryViewAllLabel(category?.slug, children.length)}
-                      </div>
-                      <div className="text-[10px] text-muted-foreground">Click to browse full marketplace catalogue</div>
-                    </div>
-                  </div>
-                )}
+                  ))}
               </div>
+
+              {/* Desktop View: 5-column grid */}
+              <div className="hidden md:grid grid-cols-5 gap-3.5">
+                {desktopSubcards
+                  .filter(c => c.slug === "view-all" || c.name.toLowerCase().includes(subSearchQuery.toLowerCase()))
+                  .map((c) => {
+                    const isViewAll = c.slug === "view-all";
+                    if (isViewAll) {
+                      return (
+                        <div
+                          key={c.id}
+                          onClick={() => setShowAllSubs(true)}
+                          className="bg-[#0a0b0e]/90 border border-gold/20 p-4 rounded-xl hover:border-gold/40 hover:bg-gold/[0.02] transition-all flex flex-col justify-center items-center text-center min-h-[84px] cursor-pointer shadow-lg active:scale-[0.98] group"
+                        >
+                          <div className="font-bold text-sm text-gold group-hover:text-gold/90 transition-colors">
+                            {c.name}
+                          </div>
+                          <div className="text-[10px] text-gold/60 mt-1 font-semibold">
+                            {c.count}+ {category?.slug === "gaming-accounts" ? "Games" : "Categories"}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    // Centered layout for Gaming Accounts page
+                    if (category?.slug === "gaming-accounts") {
+                      return (
+                        <div
+                          key={c.id}
+                          onClick={() => navigate({ to: "/category/$slug", params: { slug: getUiSlugFromDbSlug(c.slug) } })}
+                          className="bg-[#0a0b0e] border border-white/5 p-4 rounded-xl hover:border-gold/30 hover:bg-gold/[0.01] transition-all flex flex-col justify-center items-center text-center min-h-[84px] cursor-pointer shadow-md active:scale-[0.98] group"
+                        >
+                          <div className="font-bold text-sm text-white group-hover:text-gold transition-colors truncate w-full px-1">
+                            {c.name}
+                          </div>
+                          <div className="text-[10px] text-[#8e93a3] mt-1 font-medium">
+                            {c.count.toLocaleString()} Listings
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    // Left-Icon, Right-Chevron list style card layout for other parent categories (e.g. Software & Tools)
+                    const IconComponent = getSubcategoryIcon(c.slug);
+                    return (
+                      <div
+                        key={c.id}
+                        onClick={() => navigate({ to: "/category/$slug", params: { slug: getUiSlugFromDbSlug(c.slug) } })}
+                        className="group bg-[#0a0b0e] border border-white/5 p-4.5 rounded-xl hover:border-gold/30 hover:bg-gold/[0.01] transition-all flex items-center justify-between cursor-pointer text-left shadow-md active:scale-[0.98] w-full min-h-[84px]"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="size-10 rounded-lg bg-gold/5 border border-gold/15 flex items-center justify-center text-gold group-hover:bg-gold/10 transition-all shrink-0">
+                            <IconComponent className="size-5 text-gold" />
+                          </div>
+                          <div className="min-w-0">
+                            <h4 className="font-bold text-xs text-white group-hover:text-gold transition-colors truncate">
+                              {c.name}
+                            </h4>
+                            <p className="text-[9.5px] text-[#8e93a3] mt-1 font-medium">
+                              {c.count.toLocaleString()} Listings
+                            </p>
+                          </div>
+                        </div>
+                        <ChevronRight className="size-3.5 text-muted-foreground/50 group-hover:text-gold group-hover:translate-x-0.5 transition-all shrink-0" />
+                      </div>
+                    );
+                  })}
+              </div>
+
+              {/* Mobile Full Width View All Button below grid */}
+              {children.length > 10 && (
+                <button
+                  onClick={() => setShowAllSubs(true)}
+                  className="w-full h-11 border border-white/5 bg-[#0a0b0d] hover:bg-white/5 text-gold text-xs font-bold uppercase rounded-xl flex items-center justify-center gap-2 cursor-pointer mt-4 md:hidden"
+                >
+                  <LayoutGrid className="size-4 text-gold animate-pulse" />
+                  View All {children.length}+ {category?.slug === "gaming-accounts" ? "Games" : "Categories"}
+                </button>
+              )}
             </section>
 
             {/* Trending Listings Section */}
             {listings.length > 0 && (
-              <section className="text-left pt-4">
-                <div className="flex items-center justify-between mb-5">
-                  <h3 className="font-display font-bold text-lg text-white">Trending Marketplace Listings</h3>
+              <section className="text-left space-y-6 pt-4 section-gap">
+                <div className="flex items-center justify-between">
+                  <h3 className="section-heading font-display font-bold text-lg text-white flex items-center gap-2">
+                    <TrendingUp className="size-4.5 text-gold" />
+                    Trending Listings
+                  </h3>
                   <button
                     onClick={() => {
-                      // Trigger normal category view by setting children to empty temporarily
                       setChildren([]);
                     }}
-                    className="text-xs text-gold font-bold hover:underline bg-transparent border-none cursor-pointer"
+                    className="text-xs text-gold font-bold hover:underline bg-transparent border-none cursor-pointer flex items-center gap-1"
                   >
-                    View All listings
+                    View All Listings <ArrowRight className="size-3.5" />
                   </button>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+
+                {/* Mobile: horizontal scrollable listings */}
+                <div className="flex md:hidden overflow-x-auto snap-x snap-mandatory gap-3.5 pb-4 scrollbar-none no-scrollbar w-full">
+                  {listings.slice(0, 4).map((l) => (
+                    <div key={l.id} className="w-[180px] shrink-0 snap-start">
+                      <ListingCard l={l} />
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop: 5 listings grid */}
+                <div className="listing-grid hidden md:grid grid-cols-5 gap-4">
                   {listings.slice(0, 5).map((l) => (
                     <ListingCard key={l.id} l={l} />
                   ))}
@@ -585,7 +986,7 @@ function CategoryPage() {
             <CategoryFilters categorySlug={slug} onFilterChange={handleFilterChange} />
             
             {loading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="listing-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {[...Array(6)].map((_, i) => (
                   <div
                     key={i}
@@ -596,7 +997,7 @@ function CategoryPage() {
             ) : filteredListings.length === 0 ? (
               <CategoryEmptyState category={category} />
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="listing-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {filteredListings.map((l) => (
                   <ListingCard key={l.id} l={l} />
                 ))}
