@@ -537,7 +537,6 @@ function PromotionBanners() {
 }
 
 function PopularCategories({ counts, categories, primaryCats }: { counts: any; categories: any[]; primaryCats: any[] }) {
-  const [categoriesExpanded, setCategoriesExpanded] = useState(false);
   const mobileFeaturedCats = [
     {
       title: "Professional Services",
@@ -1060,101 +1059,6 @@ function PopularCategories({ counts, categories, primaryCats }: { counts: any; c
           );
         })}
       </div>
-
-      {/* Dynamic Subcategories & Games Directory Section */}
-      {(() => {
-        const allSubcategories = categories ? categories.filter((c: any) => c.parent_id !== null && c.parent_id !== undefined) : [];
-        if (allSubcategories.length === 0) return null;
-
-        return (
-          <div className="mt-10 pt-8 border-t border-white/5 text-left">
-            <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
-              <div className="flex items-center gap-2">
-                <Gamepad2 className="size-5 text-gold" />
-                <h3 className="font-display text-xl font-bold text-foreground">
-                  Trending Games &amp; Dynamic Subcategories
-                </h3>
-                <span className="text-xs text-muted-foreground border border-white/10 rounded-full px-2.5 py-0.5 font-sans font-semibold">
-                  {allSubcategories.length} Active
-                </span>
-              </div>
-              {categoriesExpanded ? (
-                <button
-                  onClick={() => setCategoriesExpanded(false)}
-                  className="text-xs font-bold text-red-400 hover:underline flex items-center gap-1 bg-transparent border-none cursor-pointer font-sans"
-                >
-                  Close <X className="size-3.5" />
-                </button>
-              ) : (
-                <button
-                  onClick={() => setCategoriesExpanded(true)}
-                  className="text-xs font-bold text-gold hover:underline flex items-center gap-1 bg-transparent border-none cursor-pointer font-sans"
-                >
-                  View All &rarr;
-                </button>
-              )}
-            </div>
-
-            {/* Scrollable container with bottom fade and toggle controls */}
-            <div className="relative border border-white/5 rounded-2xl bg-[#090a0f]/60 p-4.5 overflow-hidden transition-all duration-500 ease-in-out">
-              <div 
-                className="overflow-y-auto no-scrollbar pb-12 pr-1"
-                style={{ 
-                  maxHeight: categoriesExpanded ? "450px" : "150px", 
-                  transition: "max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1)" 
-                }}
-              >
-                <div className="flex flex-wrap gap-2">
-                  {allSubcategories.map((sub: any) => {
-                    const parent = categories.find((p: any) => p.id === sub.parent_id);
-                    const parentName = parent?.name || "Marketplace";
-                    return (
-                      <Link
-                        key={sub.id}
-                        to="/category/$slug"
-                        params={{ slug: getUiSlugFromDbSlug(sub.slug) }}
-                        className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-white/10 bg-[#101114] hover:bg-surface-elevated hover:border-gold/40 transition-all text-xs cursor-pointer shadow-sm font-sans"
-                      >
-                        <span className="font-bold text-foreground group-hover:text-gold transition-colors">
-                          {sub.name}
-                        </span>
-                        <span className="text-[9px] font-bold text-muted-foreground/70 uppercase tracking-wider bg-white/5 px-2 py-0.5 rounded-md group-hover:bg-gold/10 group-hover:text-gold transition-colors">
-                          {parentName}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Bottom Fade Gradient (visible when collapsed) */}
-              {!categoriesExpanded && (
-                <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#090a0f] via-[#090a0f]/90 to-transparent pointer-events-none z-10 transition-opacity duration-300" />
-              )}
-
-              {/* Floating button overlay at the bottom */}
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20">
-                {!categoriesExpanded ? (
-                  <button
-                    onClick={() => setCategoriesExpanded(true)}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-full border border-gold/30 bg-[#0c0d10] hover:bg-gold/10 text-[11px] font-bold text-gold shadow-[0_4px_20px_rgba(232,197,58,0.25)] hover:shadow-[0_4px_25px_rgba(232,197,58,0.5)] transition-all cursor-pointer transform hover:scale-105 active:scale-95 duration-200 font-sans"
-                  >
-                    View All Categories <ChevronDown className="size-3.5 animate-bounce" />
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => setCategoriesExpanded(false)}
-                    className="flex items-center justify-center size-9 rounded-full border border-red-500/30 bg-[#0c0d10] hover:bg-red-500/10 text-red-400 shadow-xl transition-all cursor-pointer transform hover:scale-110 hover:border-red-400 active:scale-90 duration-200"
-                    title="Close & Retract"
-                  >
-                    <X className="size-5" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        );
-      })()}
     </section>
   );
 }
