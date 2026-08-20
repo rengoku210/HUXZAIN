@@ -115,7 +115,20 @@ function resolveSlug(categorySlug: string): string {
 
 export function CategoryFilters({ categorySlug, onFilterChange }: CategoryFiltersProps) {
   const resolvedSlug = resolveSlug(categorySlug);
-  const filters = filterSchemas[resolvedSlug] || filterSchemas["generic"];
+  let filters = filterSchemas[resolvedSlug] || filterSchemas["generic"];
+
+  // If we are on a specific game/software subcategory (not the main parent category page),
+  // hide the redundant parent-level selector filters (e.g. Game, Brand, Software Type, Platform, Category, Service Type).
+  if (categorySlug !== resolvedSlug) {
+    filters = filters.filter(f => 
+      f !== "Game" && 
+      f !== "Software Type" && 
+      f !== "Brand" && 
+      f !== "Platform" && 
+      f !== "Service Type" && 
+      f !== "Category"
+    );
+  }
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string>>({});
 
   const activeFilterCount = Object.keys(selectedFilters).length;

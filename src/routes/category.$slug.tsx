@@ -230,6 +230,36 @@ function CategoryPage() {
   }, []);
   const filteredListings = useMemo(() => applyListingFilters(listings, activeFilters), [listings, activeFilters]);
 
+  // Dynamically resolve filter slug by traversing parent category chain.
+  // This allows leaf subcategories to inherit parent-level filters (e.g. Valorant accounts inherits gaming-accounts filters).
+  const filterSlug = useMemo(() => {
+    if (!category) return slug;
+    
+    let cur: Category | undefined = category;
+    const knownSlugs = [
+      "gaming-accounts", "accounts",
+      "in-game-currency", "currency",
+      "gift-cards",
+      "software-tools",
+      "subscriptions",
+      "coaching-services", "coaching",
+      "boosting-services", "boosting",
+      "game-buddies",
+      "freelance-services",
+      "editing-design",
+      "advertising-services",
+      "digital-marketplace"
+    ];
+    
+    while (cur) {
+      if (knownSlugs.includes(cur.slug)) {
+        return getUiSlugFromDbSlug(cur.slug);
+      }
+      cur = allCategories.find((c) => c.id === cur?.parent_id);
+    }
+    return slug;
+  }, [category, allCategories, slug]);
+
   // Subcategory pathway states
   const [subSearchQuery, setSubSearchQuery] = useState("");
   const [showAllSubs, setShowAllSubs] = useState(false);
@@ -460,7 +490,18 @@ function CategoryPage() {
       return a.name.localeCompare(b.name);
     });
 
-    const desktopItems = sorted.slice(0, 19);
+    // Ensure the total number of grid cards (items + 1) is a multiple of 5,
+    // so the "View All" card is always placed exactly in the bottom-right corner.
+    // We display a max of 29 items (which makes 30 total cards in the grid).
+    let targetNumItems = 19;
+    if (sorted.length < 5) {
+      targetNumItems = sorted.length;
+    } else {
+      const k = Math.min(6, Math.floor((sorted.length + 1) / 5));
+      targetNumItems = Math.max(4, k * 5 - 1);
+    }
+
+    const desktopItems = sorted.slice(0, targetNumItems);
     const dCards = desktopItems.map(c => ({
       id: c.id,
       name: c.name,
@@ -468,21 +509,12 @@ function CategoryPage() {
       count: getListingCountVal(c)
     }));
 
-    if (sorted.length > 19) {
-      dCards.push({
-        id: "view-all-card",
-        name: category?.slug === "gaming-accounts" ? "View All Games" : `View All Categories`,
-        slug: "view-all",
-        count: children.length
-      });
-    } else {
-      dCards.push({
-        id: "view-all-card",
-        name: category?.slug === "gaming-accounts" ? "View All Games" : `View All Categories`,
-        slug: "view-all",
-        count: children.length
-      });
-    }
+    dCards.push({
+      id: "view-all-card",
+      name: category?.slug === "gaming-accounts" ? "View All Games" : `View All Categories`,
+      slug: "view-all",
+      count: children.length
+    });
 
     const mobileItems = sorted.slice(0, 10);
     const mCards = mobileItems.map(c => ({
@@ -983,7 +1015,7 @@ function CategoryPage() {
             <div className="flex items-center justify-between mb-2 text-left">
               <h2 className="text-lg font-semibold">Listings</h2>
             </div>
-            <CategoryFilters categorySlug={slug} onFilterChange={handleFilterChange} />
+            <CategoryFilters categorySlug={filterSlug} onFilterChange={handleFilterChange} />
             
             {loading ? (
               <div className="listing-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
