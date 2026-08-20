@@ -286,7 +286,7 @@ function CategoryPage() {
       const categories = (allCats ?? []) as Category[];
       const dbSlug = getDbSlugFromUiSlug(slug);
       const dbCat = categories.find((c) => c.slug === dbSlug) ?? null;
-      const resolved = dbCat ? { ...dbCat } : (staticMeta ? { id: slug, name: staticMeta.title, slug } : null);
+      const resolved = dbCat ? { ...dbCat, slug: getUiSlugFromDbSlug(dbCat.slug) } : (staticMeta ? { id: slug, name: staticMeta.title, slug } : null);
       if (resolved && resolved.slug === "gaming-entertainment") {
         resolved.name = "Gaming Marketplace";
       }
@@ -754,71 +754,7 @@ function CategoryPage() {
         <Breadcrumb paths={breadcrumb} />
 
         {category && (
-          isParentPage ? (
-            <div className="relative rounded-[2rem] overflow-hidden min-h-[260px] flex flex-col justify-end border border-white/5 shadow-2xl p-6 md:p-10 bg-[#0c0d10] text-left mb-8">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#0c0d10] via-[#0c0d10]/95 to-transparent z-0" />
-              <div className="absolute inset-0 bg-radial-gradient z-0 opacity-20" style={{
-                backgroundImage: 'radial-gradient(circle at right, rgba(232,197,58,0.15) 0%, transparent 60%)'
-              }} />
-              
-              {/* Right side pedestal H logo artwork mockup */}
-              <div className="absolute right-10 bottom-0 top-0 w-1/3 opacity-40 pointer-events-none hidden md:flex items-center justify-center z-10">
-                <div className="relative size-40 flex items-center justify-center">
-                  <div className="absolute inset-0 rounded-full border border-gold/10 animate-pulse" />
-                  <div className="absolute size-32 rounded-full border border-gold/20" />
-                  <div className="absolute size-24 rounded-full bg-gradient-to-t from-gold/20 to-transparent blur-md bottom-2" />
-                  <div className="absolute bottom-4 w-28 h-4 bg-gradient-to-r from-gold/30 via-gold/50 to-gold/30 rounded-full border border-gold/40 shadow-[0_0_20px_rgba(255,215,0,0.3)] flex items-center justify-center">
-                    <div className="w-20 h-2 bg-[#0c0d10] rounded-full opacity-60" />
-                  </div>
-                  <div className="font-display font-extrabold text-4xl text-transparent bg-clip-text bg-gradient-to-b from-white via-gold to-gold-dark drop-shadow-[0_0_15px_rgba(255,215,0,0.4)] z-10 select-none pb-4 animate-bounce duration-[3000ms]">
-                    H
-                  </div>
-                </div>
-              </div>
-
-              <div className="relative z-10 max-w-2xl space-y-3.5">
-                <div className="flex items-center gap-3">
-                  <div className="size-11 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center text-gold shadow-md">
-                    <Gamepad2 className="size-5.5" />
-                  </div>
-                  <h1 className="font-display text-3xl md:text-4xl font-extrabold text-white">
-                    {category.name}
-                  </h1>
-                </div>
-                <p className="text-xs md:text-sm text-[#8e93a3] max-w-xl leading-relaxed font-semibold">
-                  {category.slug === "gaming-accounts"
-                    ? "Browse verified gaming account listings across the world's most popular titles."
-                    : category.slug === "in-game-currency"
-                    ? "Top up your favorite games with in-game currency safely and instantly."
-                    : category.slug === "software-tools"
-                    ? "Acquire licensed software, utilities, templates & professional development tools."
-                    : `Browse verified listings and services under ${category.name}.`}
-                </p>
-
-                {/* Trust badges check strip */}
-                <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-[10px] font-bold text-muted-foreground uppercase tracking-[0.1em]">
-                  <div className="flex items-center gap-1.5">
-                    <ShieldCheck className="size-4.5 text-gold" />
-                    <span>Escrow Protected</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <UserCheck className="size-4.5 text-gold" />
-                    <span>Verified Sellers</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <ShieldCheck className="size-4.5 text-gold" />
-                    <span>Buyer Protection</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Lock className="size-4.5 text-gold" />
-                    <span>Secure Transactions</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <CategoryHeroBanner category={category} staticMeta={staticMeta} />
-          )
+          <CategoryHeroBanner category={category} staticMeta={staticMeta} />
         )}
 
         {isParentPage ? (
