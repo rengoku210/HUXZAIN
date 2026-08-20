@@ -25,7 +25,8 @@ import {
   GraduationCap,
   Trophy,
   ChevronsUp,
-  UserCheck
+  UserCheck,
+  Star
 } from "lucide-react";
 import type { Category } from "@/lib/marketplace/categoryService";
 import type { ListingLike } from "@/lib/marketplace/listing-adapter";
@@ -965,10 +966,41 @@ function CategoryPage() {
             ) : filteredListings.length === 0 ? (
               <CategoryEmptyState category={category} />
             ) : (
-              <div className="listing-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filteredListings.map((l) => (
-                  <ListingCard key={l.id} l={l} />
-                ))}
+              <div className="space-y-8">
+                {/* Featured Listings Section (Part 3 spec) */}
+                {filteredListings.some((l) => (l as any).is_featured || (l as any).is_homepage_featured) && (
+                  <div className="space-y-4 text-left">
+                    <div className="flex items-center gap-2">
+                      <Star className="size-4 text-gold fill-gold" />
+                      <h3 className="font-display font-bold text-sm text-gold uppercase tracking-wider">
+                        Featured Listings
+                      </h3>
+                    </div>
+                    <div className="listing-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                      {filteredListings
+                        .filter((l) => (l as any).is_featured || (l as any).is_homepage_featured)
+                        .map((l) => (
+                          <ListingCard key={l.id} l={l} />
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Regular Listings */}
+                <div className="space-y-4 text-left">
+                  {filteredListings.some((l) => (l as any).is_featured || (l as any).is_homepage_featured) && (
+                    <h3 className="font-display font-semibold text-sm text-muted-foreground uppercase tracking-wider">
+                      All Listings
+                    </h3>
+                  )}
+                  <div className="listing-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {filteredListings
+                      .filter((l) => !(l as any).is_featured && !(l as any).is_homepage_featured)
+                      .map((l) => (
+                        <ListingCard key={l.id} l={l} />
+                      ))}
+                  </div>
+                </div>
               </div>
             )}
           </section>

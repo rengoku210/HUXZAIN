@@ -71,6 +71,26 @@ export function ListingCard({ l }: { l: ListingLike }) {
 
   const tierBadge = <SellerBadge subscriptionTier={subscriptionTier} isVerified={isVerified} className="ml-1.5" />;
 
+  const glowStyle = (() => {
+    if (!l.has_glow) return null;
+    const color = ((l as any).glow_color || "gold").toLowerCase();
+    switch (color) {
+      case "blue":
+        return "border-sky-500/80 ring-2 ring-sky-500/50 shadow-[0_0_20px_rgba(56,189,248,0.45)]";
+      case "purple":
+        return "border-purple-500/80 ring-2 ring-purple-500/50 shadow-[0_0_20px_rgba(168,85,247,0.45)]";
+      case "green":
+        return "border-emerald-500/80 ring-2 ring-emerald-500/50 shadow-[0_0_20px_rgba(52,211,153,0.45)]";
+      case "red":
+        return "border-rose-500/80 ring-2 ring-rose-500/50 shadow-[0_0_20px_rgba(244,63,94,0.45)]";
+      case "gold":
+      default:
+        return "border-gold/80 ring-2 ring-gold/50 shadow-[0_0_20px_rgba(212,180,106,0.45)]";
+    }
+  })();
+
+  const isFeatured = l.is_featured || l.is_homepage_featured;
+
   return (
     <Link
       to="/product/$id"
@@ -78,8 +98,10 @@ export function ListingCard({ l }: { l: ListingLike }) {
       className={`listing-card group relative rounded-2xl border bg-surface/60 overflow-hidden hover:-translate-y-0.5 transition-all ${
         l.stock === 0 ? "opacity-60 grayscale-[25%]" : ""
       } ${
-        l.has_glow 
-          ? "border-gold/60 ring-2 ring-gold/40 shadow-[0_0_20px_rgba(212,180,106,0.35)]" 
+        glowStyle
+          ? glowStyle
+          : isFeatured
+          ? "border-gold ring-1 ring-gold/40 shadow-[0_0_16px_rgba(212,180,106,0.3)] bg-gradient-to-b from-gold/5 via-surface/60 to-surface/80"
           : "border-border hover:border-gold/40"
       }`}
     >
@@ -100,21 +122,26 @@ export function ListingCard({ l }: { l: ListingLike }) {
         >
           <Heart className={`size-4 ${isWishlisted ? 'fill-current' : ''}`} />
         </button>
+        {isFeatured && (
+          <span className="listing-card-featured-badge absolute top-3 left-3 inline-flex items-center gap-1 rounded-md bg-gradient-to-r from-amber-500 to-yellow-400 text-black px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider shadow-md z-10">
+            <Star className="size-2.5 fill-black" /> Featured
+          </span>
+        )}
         {l.is_urgent && (
-          <span className="listing-card-stock-badge absolute top-3 left-3 inline-flex items-center rounded-md bg-rose-600 text-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md animate-bounce z-10">
-            Urgent
+          <span className={`listing-card-stock-badge absolute ${isFeatured ? 'top-8' : 'top-3'} left-3 inline-flex items-center rounded-md bg-rose-600 text-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md animate-pulse z-10`}>
+            Urgent Sale
           </span>
         )}
         {l.stock === 0 ? (
-          <span className="listing-card-stock-badge absolute top-3 left-3 inline-flex items-center rounded-md bg-zinc-700 border border-zinc-500/20 text-zinc-300 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md z-10">
+          <span className="listing-card-stock-badge absolute bottom-3 left-3 inline-flex items-center rounded-md bg-zinc-700 border border-zinc-500/20 text-zinc-300 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md z-10">
             Out of Stock
           </span>
         ) : l.stock === 1 ? (
-          <span className="listing-card-stock-badge absolute top-3 left-3 inline-flex items-center rounded-md bg-amber-600/90 border border-amber-500/20 text-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md z-10 animate-pulse">
+          <span className="listing-card-stock-badge absolute bottom-3 left-3 inline-flex items-center rounded-md bg-amber-600/90 border border-amber-500/20 text-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md z-10 animate-pulse">
             Only 1 Left
           </span>
         ) : l.stock !== null && l.stock !== undefined && l.stock > 0 && l.stock <= 10 ? (
-          <span className="listing-card-stock-badge absolute top-3 left-3 inline-flex items-center rounded-md bg-amber-600/80 border border-amber-500/10 text-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md z-10">
+          <span className="listing-card-stock-badge absolute bottom-3 left-3 inline-flex items-center rounded-md bg-amber-600/80 border border-amber-500/10 text-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md z-10">
             Only {l.stock} Left
           </span>
         ) : null}
