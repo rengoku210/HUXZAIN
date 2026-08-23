@@ -24,6 +24,7 @@ import {
   Truck,
   HelpCircle,
   Users,
+  ChevronsUp,
 } from "lucide-react";
 
 import defaultAvatar from "@/assets/default-avatar.png";
@@ -63,6 +64,13 @@ export const primaryCategories = [
     desc: "Pro skill coaching for Valorant, CS2, LoL, BGMI & more",
     icon: GraduationCap,
     count: "Coaching Services",
+  },
+  {
+    slug: "boosting-services",
+    title: "Boosting Services",
+    desc: "Rank Boost, Placement Matches, Win Boost & Custom Boosting",
+    icon: ChevronsUp,
+    count: "Boosting Services",
   },
   {
     slug: "game-buddies",

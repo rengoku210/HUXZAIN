@@ -10,7 +10,7 @@ const filterSchemas: Record<string, string[]> = {
   "generic": ["Sort By", "Price"],
   "game-buddies": ["Game", "Region", "Rank", "Language", "Price"],
   "coaching-services": ["Game", "Coaching Type", "Rank", "Role", "Price"],
-  "boosting-services": ["Game", "Boost Type", "Current Rank", "Desired Rank", "Region", "Price"],
+  "boosting-services": ["Game", "Boost Type", "Platform", "Region", "Estimated Completion", "Price"],
   "gift-cards": ["Brand", "Region", "Amount", "Platform"],
   "gaming-accounts": ["Game", "Platform", "Rank", "Level", "Region"],
   "in-game-currency": ["Game", "Currency Type", "Delivery Time"],
@@ -51,11 +51,11 @@ const filterOptions: Record<string, Record<string, string[]>> = {
     "Price": ["Under ₹500/hr", "₹500 - ₹1,000/hr", "₹1,000 - ₹2,000/hr", "₹2,000+/hr"]
   },
   "boosting-services": {
-    "Game": ["Valorant", "BGMI", "CS2", "League of Legends", "Dota 2", "Apex Legends"],
-    "Boost Type": ["Rank Boosting", "Placement Matches", "Net Wins", "Duo Queue Carry", "Level Boosting", "Badge / Achievement Unlock"],
-    "Current Rank": ["Iron / Bronze", "Silver / Gold", "Platinum / Diamond", "Ascendant / Immortal", "Ace / Ace Master (BGMI)"],
-    "Desired Rank": ["Gold / Platinum", "Diamond / Ascendant", "Immortal / Radiant", "Conqueror (BGMI)", "Global Elite (CS2)"],
-    "Region": ["India/APAC", "Europe (EU)", "North America (NA)", "Middle East"],
+    "Game": ["Valorant", "Counter-Strike 2", "League of Legends", "Dota 2", "Marvel Rivals", "Rainbow Six Siege", "Overwatch 2", "Rocket League", "Apex Legends", "PUBG PC", "BGMI", "Call of Duty: Warzone", "Fortnite", "Free Fire", "World of Warcraft", "Diablo IV", "Lost Ark", "Mobile Legends", "Clash of Clans", "Brawl Stars", "Destiny 2", "Path of Exile", "EA Sports FC", "GTA Online", "Other Games"],
+    "Boost Type": ["Rank Boost", "Placement Matches", "Win Boost", "Division Boost", "Level Boost", "Dungeon / Raid Carry", "Battle Pass Completion", "Custom Boost"],
+    "Platform": ["PC", "PlayStation 5", "Xbox Series X/S", "Mobile", "Cross-Platform"],
+    "Region": ["India / APAC", "Europe (EU)", "North America (NA)", "South America (SA)", "Global"],
+    "Estimated Completion": ["Under 24 Hours", "1-3 Days", "3-7 Days", "1-2 Weeks"],
     "Price": ["Under ₹1,000", "₹1,000 - ₹3,000", "₹3,000 - ₹7,000", "₹7,000+"]
   },
   "subscriptions": {

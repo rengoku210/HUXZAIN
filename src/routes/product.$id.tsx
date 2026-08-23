@@ -684,12 +684,36 @@ function ProductPage() {
                       );
                     })
                   ) : (
-                    Object.entries(listing.attributes).filter(([k]) => k !== 'type' && k !== 'game').map(([key, value]) => (
-                      <div key={key} className="flex flex-col p-3 rounded-xl border border-border bg-surface/30">
-                        <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">{key.replace(/([A-Z])/g, ' $1').trim()}</span>
-                        <span className="font-medium mt-0.5 text-foreground truncate" title={String(value)}>{String(value)}</span>
-                      </div>
-                    ))
+                    Object.entries(listing.attributes).filter(([k]) => k !== 'type' && k !== 'game').map(([key, value]) => {
+                      let label = key
+                        .replace(/^boosting([A-Z])/, '$1')
+                        .replace(/([A-Z])/g, ' $1')
+                        .trim();
+                      let displayVal = String(value);
+                      if (typeof value === 'boolean' || value === 'true' || value === 'false') {
+                        displayVal = (value === true || value === 'true') ? 'Yes' : 'No';
+                      } else if (key === 'boostingPricingModel') {
+                        const modelMap: Record<string, string> = {
+                          fixed_price: 'Fixed Price',
+                          per_rank: 'Price Per Rank',
+                          per_division: 'Price Per Division',
+                          per_tier: 'Price Per Tier',
+                          per_win: 'Price Per Match / Win',
+                          per_level: 'Price Per Level',
+                          per_hour: 'Price Per Hour',
+                          per_dungeon: 'Price Per Dungeon / Raid',
+                          starting_from: 'Starting From Price',
+                          custom_quote: 'Custom Quote',
+                        };
+                        displayVal = modelMap[String(value)] || String(value);
+                      }
+                      return (
+                        <div key={key} className="flex flex-col p-3 rounded-xl border border-border bg-surface/30">
+                          <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">{label}</span>
+                          <span className="font-medium mt-0.5 text-foreground truncate" title={displayVal}>{displayVal}</span>
+                        </div>
+                      );
+                    })
                   )}
                 </div>
               </div>

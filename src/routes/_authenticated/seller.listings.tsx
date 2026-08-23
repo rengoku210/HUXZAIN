@@ -1876,9 +1876,13 @@ function ListingModal({
                     <option value="fixed_price">Fixed Price</option>
                     <option value="per_rank">Price Per Rank</option>
                     <option value="per_division">Price Per Division</option>
+                    <option value="per_tier">Price Per Tier</option>
                     <option value="per_win">Price Per Match / Win</option>
+                    <option value="per_level">Price Per Level</option>
                     <option value="per_hour">Price Per Hour</option>
-                    <option value="custom_quote">Starting From (Custom quote)</option>
+                    <option value="per_dungeon">Price Per Dungeon / Raid</option>
+                    <option value="starting_from">Starting From Price</option>
+                    <option value="custom_quote">Custom Quote (Buyer submits requirements)</option>
                   </select>
                 </div>
                 <div>
@@ -1891,9 +1895,47 @@ function ListingModal({
                     className="w-full h-10 px-3 rounded-xl border border-white/5 bg-[#0c0d10] text-xs text-white"
                   />
                 </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">Working Hours</label>
+                  <select
+                    value={attributes.workingHours || ""}
+                    onChange={(e) => setAttributes({ ...attributes, workingHours: e.target.value })}
+                    className="w-full h-10 px-3 rounded-xl border border-white/5 bg-[#0c0d10] text-xs text-white"
+                  >
+                    <option value="">Select Availability</option>
+                    <option value="24/7">24/7 Available</option>
+                    <option value="morning">Morning (6 AM – 12 PM)</option>
+                    <option value="afternoon">Afternoon (12 PM – 6 PM)</option>
+                    <option value="evening">Evening (6 PM – 12 AM)</option>
+                    <option value="night">Night (12 AM – 6 AM)</option>
+                    <option value="flexible">Flexible (Discuss with buyer)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">Current Availability</label>
+                  <select
+                    value={attributes.availability || "available"}
+                    onChange={(e) => setAttributes({ ...attributes, availability: e.target.value })}
+                    className="w-full h-10 px-3 rounded-xl border border-white/5 bg-[#0c0d10] text-xs text-white"
+                  >
+                    <option value="available">Available Now</option>
+                    <option value="busy">Currently Busy</option>
+                    <option value="limited">Limited Slots</option>
+                    <option value="vacation">On Vacation</option>
+                  </select>
+                </div>
               </div>
 
               <div className="flex flex-wrap gap-6 pt-2">
+                <label className="flex items-center gap-2 text-xs text-white cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={!!attributes.boostingSoloBoost}
+                    onChange={(e) => setAttributes({ ...attributes, boostingSoloBoost: e.target.checked })}
+                    className="rounded border-border text-gold focus:ring-gold/30"
+                  />
+                  Solo Boost Available (Booster plays alone)
+                </label>
                 <label className="flex items-center gap-2 text-xs text-white cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -1919,7 +1961,34 @@ function ListingModal({
                     onChange={(e) => setAttributes({ ...attributes, boostingVpn: e.target.checked })}
                     className="rounded border-border text-gold focus:ring-gold/30"
                   />
-                  VPN Usage Toggled (For account security)
+                  VPN Usage (For account security)
+                </label>
+                <label className="flex items-center gap-2 text-xs text-white cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={!!attributes.boostingRankProtection}
+                    onChange={(e) => setAttributes({ ...attributes, boostingRankProtection: e.target.checked })}
+                    className="rounded border-border text-gold focus:ring-gold/30"
+                  />
+                  Rank Protection Available
+                </label>
+                <label className="flex items-center gap-2 text-xs text-white cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={!!attributes.boostingExpress}
+                    onChange={(e) => setAttributes({ ...attributes, boostingExpress: e.target.checked })}
+                    className="rounded border-border text-gold focus:ring-gold/30"
+                  />
+                  Express Service Available
+                </label>
+                <label className="flex items-center gap-2 text-xs text-white cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={!!attributes.boostingVoiceChat}
+                    onChange={(e) => setAttributes({ ...attributes, boostingVoiceChat: e.target.checked })}
+                    className="rounded border-border text-gold focus:ring-gold/30"
+                  />
+                  Voice Chat Available
                 </label>
               </div>
             </div>
