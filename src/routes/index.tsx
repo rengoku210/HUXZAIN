@@ -35,6 +35,7 @@ import {
   Server,
   ChevronRight,
   Gift,
+  Sparkles,
   X,
 } from "lucide-react";
 import { Header } from "@/components/site/Header";
@@ -734,6 +735,30 @@ function PopularCategories({ counts, categories, primaryCats }: { counts: any; c
         border: "border-border/80 hover:border-[#e76f51]/50",
         bgHover: "hover:bg-[#e76f51]/5",
         subtitle: "All Digital Listings",
+        icon: Store,
+      },
+      "hosting-services": {
+        color: "text-[#3a86ff]",
+        glow: "shadow-[0_0_15px_rgba(58,134,255,0.06)] hover:shadow-[0_0_25px_rgba(58,134,255,0.22)]",
+        border: "border-border/80 hover:border-[#3a86ff]/50",
+        bgHover: "hover:bg-[#3a86ff]/5",
+        subtitle: "Servers & Domains",
+        icon: Server,
+      },
+      "business-services": {
+        color: "text-[#8338ec]",
+        glow: "shadow-[0_0_15px_rgba(131,56,236,0.06)] hover:shadow-[0_0_25px_rgba(131,56,236,0.22)]",
+        border: "border-border/80 hover:border-[#8338ec]/50",
+        bgHover: "hover:bg-[#8338ec]/5",
+        subtitle: "Consulting & Growth",
+        icon: Sparkles,
+      },
+      "digital-products": {
+        color: "text-[#06d6a0]",
+        glow: "shadow-[0_0_15px_rgba(6,214,160,0.06)] hover:shadow-[0_0_25px_rgba(6,214,160,0.22)]",
+        border: "border-border/80 hover:border-[#06d6a0]/50",
+        bgHover: "hover:bg-[#06d6a0]/5",
+        subtitle: "Templates & Assets",
         icon: Store,
       },
     };
