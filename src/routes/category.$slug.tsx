@@ -111,6 +111,12 @@ const getCategoryViewAllLabel = (catSlug?: string, totalCount = 0) => {
       return `View All Advertising${countText}`;
     case "digital-marketplace":
       return `View All Digital Categories${countText}`;
+    case "hosting-services":
+      return `View All Hosting${countText}`;
+    case "business-services":
+      return `View All Business${countText}`;
+    case "digital-products":
+      return `View All Products${countText}`;
     default:
       return `View All Categories${countText}`;
   }
@@ -206,6 +212,27 @@ const getCategoryTrustBadges = (catSlug?: string) => {
         { title: "Verified Assets", desc: "Malware free checks", icon: ShieldCheck, color: "text-blue-400" },
         { title: "Admin Support", desc: "Dispute resolution help", icon: Headphones, color: "text-rose-400" }
       ];
+    case "hosting-services":
+      return [
+        { title: "Uptime Guarantee", desc: "99.9% server uptime", icon: ShieldCheck, color: "text-emerald-400" },
+        { title: "Secure Hosting", desc: "SSL & DDoS protection", icon: Lock, color: "text-blue-400" },
+        { title: "Verified Providers", desc: "Trusted hosting sellers", icon: BadgeCheck, color: "text-gold" },
+        { title: "Migration Support", desc: "Hassle-free transfers", icon: Headphones, color: "text-rose-400" }
+      ];
+    case "business-services":
+      return [
+        { title: "Verified Experts", desc: "Background checked", icon: BadgeCheck, color: "text-gold" },
+        { title: "Escrow Protected", desc: "Milestone payments", icon: Lock, color: "text-emerald-400" },
+        { title: "NDA Available", desc: "Confidentiality assured", icon: ShieldCheck, color: "text-blue-400" },
+        { title: "Dedicated Support", desc: "Priority assistance", icon: Headphones, color: "text-rose-400" }
+      ];
+    case "digital-products":
+      return [
+        { title: "Instant Download", desc: "Auto-delivered files", icon: ShoppingBag, color: "text-amber-400" },
+        { title: "Quality Checked", desc: "Reviewed & verified", icon: BadgeCheck, color: "text-gold" },
+        { title: "Escrow Protected", desc: "Safe transactions", icon: Lock, color: "text-emerald-400" },
+        { title: "Refund Support", desc: "Full buyer protection", icon: Headphones, color: "text-rose-400" }
+      ];
     default:
       return defaultBadges;
   }
@@ -241,15 +268,17 @@ function CategoryPage() {
       "gaming-accounts", "accounts",
       "in-game-currency", "currency",
       "gift-cards",
-      "software-tools",
+      "software-tools", "digital-products",
       "subscriptions",
       "coaching-services", "coaching",
       "boosting-services", "boosting",
-      "game-buddies",
-      "freelance-services",
-      "editing-design",
-      "advertising-services",
-      "digital-marketplace"
+      "game-buddies", "more",
+      "freelance-services", "services",
+      "editing-design", "design",
+      "advertising-services", "marketing",
+      "digital-marketplace",
+      "hosting-services", "hosting",
+      "business-services", "business"
     ];
     
     while (cur) {

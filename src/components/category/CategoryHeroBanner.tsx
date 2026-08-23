@@ -12,7 +12,10 @@ const bannerMap: Record<string, string> = {
   "freelance-services": "Freelance Services.png",
   "editing-design": "Editing & Design.png",
   "advertising-services": "Advertising Services.png",
-  "digital-marketplace": "Digital Marketplace.png"
+  "digital-marketplace": "Digital Marketplace.png",
+  "hosting-services": "Digital Marketplace.png",
+  "business-services": "Digital Marketplace.png",
+  "digital-products": "Digital Marketplace.png"
 };
 
 interface CategoryHeroBannerProps {

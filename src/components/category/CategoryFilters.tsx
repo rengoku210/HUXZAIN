@@ -12,13 +12,16 @@ const filterSchemas: Record<string, string[]> = {
   "coaching-services": ["Game", "Coaching Type", "Rank", "Role", "Price"],
   "boosting-services": ["Game", "Boost Type", "Current Rank", "Desired Rank", "Region", "Price"],
   "gift-cards": ["Brand", "Region", "Amount", "Platform"],
-  "gaming-accounts": ["Game", "Rank", "Level", "Region"],
+  "gaming-accounts": ["Game", "Platform", "Rank", "Level", "Region"],
   "in-game-currency": ["Game", "Currency Type", "Delivery Time"],
   "subscriptions": ["Platform", "Duration", "Region"],
   "software-tools": ["Software Type", "Platform", "License Type"],
   "editing-design": ["Service Type", "Delivery Time", "Price"],
   "freelance-services": ["Category", "Experience Level", "Budget"],
-  "advertising-services": ["Platform", "Audience Size", "Budget"]
+  "advertising-services": ["Platform", "Audience Size", "Budget"],
+  "hosting-services": ["Service Type", "Hosting Type", "Duration", "Price"],
+  "business-services": ["Service Type", "Industry", "Budget"],
+  "digital-products": ["Product Type", "Format", "Price"]
 };
 
 const filterOptions: Record<string, Record<string, string[]>> = {
@@ -30,6 +33,7 @@ const filterOptions: Record<string, Record<string, string[]>> = {
   },
   "gaming-accounts": {
     "Game": ["Valorant", "BGMI", "CS2", "Fortnite", "Free Fire", "GTA V Online", "League of Legends", "Apex Legends", "Clash of Clans", "Mobile Legends"],
+    "Platform": ["PC", "PlayStation", "Xbox", "Mobile"],
     "Rank": ["Unranked", "Valorant: Radiant", "Valorant: Immortal", "Valorant: Diamond/Ascendant", "BGMI: Conqueror", "BGMI: Ace/Ace Master", "CS2: Global Elite", "CS2: Premiere 20k+", "Fortnite: Unreal", "CoC: Town Hall 16"],
     "Level": ["Level 10+", "Level 30+", "Level 50+", "Level 100+", "Level 200+"],
     "Region": ["India/APAC", "North America (NA)", "Europe (EU)", "LATAM", "Brazil", "Korea/Japan", "Middle East"]
@@ -89,6 +93,22 @@ const filterOptions: Record<string, Record<string, string[]>> = {
   "generic": {
     "Sort By": ["Popular", "Newest", "Price: Low to High", "Price: High to Low"],
     "Price": ["Under ₹500", "₹500 - ₹2,000", "₹2,000 - ₹5,000", "₹5,000 - ₹10,000", "₹10,000+"]
+  },
+  "hosting-services": {
+    "Service Type": ["Web Hosting", "VPS / Dedicated Server", "Domain Services", "Email Hosting", "Website Services"],
+    "Hosting Type": ["Shared Hosting", "WordPress Hosting", "Cloud Hosting", "Reseller Hosting", "VPS Hosting", "Dedicated Server"],
+    "Duration": ["1 Month", "3 Months", "6 Months", "1 Year", "2 Years"],
+    "Price": ["Under ₹500/mo", "₹500 - ₹2,000/mo", "₹2,000 - ₹5,000/mo", "₹5,000+/mo"]
+  },
+  "business-services": {
+    "Service Type": ["Digital Marketing", "Branding & Identity", "Business Consultation", "Lead Generation", "Business Setup & Documentation"],
+    "Industry": ["E-Commerce", "Gaming", "Technology", "Education", "Healthcare", "Finance", "General"],
+    "Budget": ["Under ₹5,000", "₹5,000 - ₹15,000", "₹15,000 - ₹50,000", "₹50,000+"]
+  },
+  "digital-products": {
+    "Product Type": ["Templates", "Graphic Resources", "Presets & LUTs", "Educational Resources", "Creative Assets", "Business Resources"],
+    "Format": ["PSD / Photoshop", "Canva Template", "PDF / Document", "Video / Motion", "Font / Typography", "UI Kit / Wireframe"],
+    "Price": ["Under ₹200", "₹200 - ₹1,000", "₹1,000 - ₹3,000", "₹3,000+"]
   }
 };
 
@@ -106,6 +126,9 @@ function resolveSlug(categorySlug: string): string {
   if (slug.includes("freelance")) return "freelance-services";
   if (slug.includes("advertise") || slug.includes("promo")) return "advertising-services";
   if (slug.includes("buddy") || slug.includes("buddies")) return "game-buddies";
+  if (slug.includes("hosting") || slug.includes("domain") || slug.includes("vps")) return "hosting-services";
+  if (slug.includes("business") || slug.includes("consult") || slug.includes("lead")) return "business-services";
+  if (slug.includes("digital-product") || slug.includes("template") || slug.includes("preset")) return "digital-products";
   
   for (const key of Object.keys(filterSchemas)) {
     if (slug === key) return key;

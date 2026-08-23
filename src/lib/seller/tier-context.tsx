@@ -108,7 +108,7 @@ export const TIERS: Record<SellerTier, TierMeta> = {
     label: "Enterprise",
     tagline: "White-glove infrastructure for large studios.",
     // Per official spec (Seller subscription plans full detail — Enterprise): ₹9,999/mo.
-    monthly: 9999,
+    monthly: 10000,
     commission_rate: 15,
     accent: "text-violet-300",
     ring: "ring-violet-400/40",
