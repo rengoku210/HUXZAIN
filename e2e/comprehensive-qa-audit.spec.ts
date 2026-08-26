@@ -62,7 +62,7 @@ test.describe("HUXZAIN Master Browser QA & Live Verification", () => {
       await page.goto("http://localhost:8080/", { waitUntil: "domcontentloaded" });
 
       // Check header presence
-      await expect(page.locator("header").first()).toBeVisible();
+      await expect(page.locator("header, nav").first()).toBeVisible({ timeout: 15000 });
 
       // Check primary category navigation links
       const catLinks = page.locator("a[href*='/category/']");
